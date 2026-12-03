@@ -5,7 +5,7 @@ name: build-windows
 
 on:
   push:
-    branches: [ phase1-palette-menu, ci-test ]
+    branches: [ phase1-palette-menu, phase2-formes, ci-test ]
     paths: [ 'src/**', 'resources/**', 'OpenBoard.pro', 'plugins/**', '.github/workflows/windows.yml' ]
   workflow_dispatch:
 

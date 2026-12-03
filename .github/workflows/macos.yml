@@ -6,7 +6,7 @@ name: build-macos
 
 on:
   push:
-    branches: [ phase1-palette-menu, ci-test ]
+    branches: [ phase1-palette-menu, phase2-formes, ci-test ]
     paths: [ 'src/**', 'resources/**', 'OpenBoard.pro', 'plugins/**', '.github/workflows/macos.yml' ]
   workflow_dispatch:
 
