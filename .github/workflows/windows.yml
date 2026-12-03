@@ -65,10 +65,31 @@ jobs:
           xcopy /y /q ..\OpenBoard-ThirdParty\poppler\bin\*.dll %P%\
           xcopy /y /q ..\OpenBoard-ThirdParty\openssl\openssl-3.0.15-win64\bin\libssl-3-x64.dll %P%\
           xcopy /y /q ..\OpenBoard-ThirdParty\openssl\openssl-3.0.15-win64\bin\libcrypto-3-x64.dll %P%\
+          xcopy /y /q ..\OpenBoard-ThirdParty\zlib\1.2.11\bin\zlib.dll %P%\
+          xcopy /y /q resources\windows\xpdfrc %P%\
+          xcopy /y /q "%VCToolsRedistDir%x64\Microsoft.VC143.CRT\*.dll" %P%\
           xcopy /y /s /i /q resources\customizations %P%\customizations
           xcopy /y /s /i /q resources\startupHints %P%\startupHints
           xcopy /y /s /i /q resources\fonts %P%\fonts
           dir %P% > logs\product.log
+
+      - name: Contrôle des DLL manquantes
+        shell: pwsh
+        run: |
+          $p = "build\win32\release\product"
+          $missing = @()
+          Get-ChildItem $p -Recurse -Include *.exe,*.dll | ForEach-Object {
+            $deps = (dumpbin /dependents $_.FullName) -match '^\s+\S+\.dll$' | ForEach-Object { $_.Trim() }
+            foreach ($d in $deps) {
+              if (-not (Test-Path (Join-Path $p $d)) -and -not (Test-Path (Join-Path $env:WINDIR "System32\$d")) -and ($d -notlike 'api-ms-*') -and ($d -notlike 'ext-ms-*')) {
+                $missing += "$($_.Name) -> $d"
+              }
+            }
+          }
+          $missing | Sort-Object -Unique | Tee-Object -FilePath logs\missing-dlls.log
+          if ((Get-ChildItem $p -Filter OpenBoard.exe | Measure-Object).Count -eq 0) { exit 1 }
+          $main = $missing | Where-Object { $_ -like 'OpenBoard.exe ->*' }
+          if ($main) { Write-Error "DLL manquantes pour OpenBoard.exe"; exit 1 }
 
       - name: Archive
         shell: pwsh
