@@ -1453,6 +1453,11 @@ Voulez-vous continuer quand-même ?   </translation>
 <context>
     <name>UBBoardController</name>
     <message>
+        <location filename="../../src/board/UBBoardController.cpp" line="1"/>
+        <source>Shape</source>
+        <translation>Forme</translation>
+    </message>
+    <message>
         <location filename="../../src/board/UBBoardController.cpp" line="1293"/>
         <source>Downloading content %1 failed</source>
         <translation>Erreur de téléchargement du contenu %1</translation>
@@ -2788,6 +2793,16 @@ Voulez-vous continuer ?</translation>
 </context>
 <context>
     <name>UBMainWindow</name>
+    <message>
+        <location filename="../../src/gui/UBMainWindow.cpp" line="1"/>
+        <source>Shapes</source>
+        <translation>Formes</translation>
+    </message>
+    <message>
+        <location filename="../../src/gui/UBMainWindow.cpp" line="1"/>
+        <source>Draw shapes (rectangle, square, circle)</source>
+        <translation>Dessiner des formes (rectangle, carré, cercle)</translation>
+    </message>
     <message>
         <location filename="../../src/gui/UBMainWindow.cpp" line="1"/>
         <source>File</source>
@@ -4190,6 +4205,44 @@ p, li { white-space: pre-wrap; }
         <location filename="../forms/trapFlash.ui" line="14"/>
         <source>Capture Web Content</source>
         <translation>Capturer du contenu Web</translation>
+    </message>
+</context>
+<context>
+    <name>UBShapeToolButton</name>
+    <message>
+        <location filename="../../src/gui/UBShapeToolButton.cpp" line="1"/>
+        <source>Rectangle</source>
+        <translation>Rectangle</translation>
+    </message>
+    <message>
+        <location filename="../../src/gui/UBShapeToolButton.cpp" line="1"/>
+        <source>Square</source>
+        <translation>Carré</translation>
+    </message>
+    <message>
+        <location filename="../../src/gui/UBShapeToolButton.cpp" line="1"/>
+        <source>Circle</source>
+        <translation>Cercle</translation>
+    </message>
+    <message>
+        <location filename="../../src/gui/UBShapeToolButton.cpp" line="1"/>
+        <source>Rounded corners</source>
+        <translation>Coins arrondis</translation>
+    </message>
+    <message>
+        <location filename="../../src/gui/UBShapeToolButton.cpp" line="1"/>
+        <source>Outline</source>
+        <translation>Contour</translation>
+    </message>
+    <message>
+        <location filename="../../src/gui/UBShapeToolButton.cpp" line="1"/>
+        <source>Fill</source>
+        <translation>Remplissage</translation>
+    </message>
+    <message>
+        <location filename="../../src/gui/UBShapeToolButton.cpp" line="1"/>
+        <source>None</source>
+        <translation>Aucun</translation>
     </message>
 </context>
 </TS>

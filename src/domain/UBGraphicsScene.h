@@ -189,6 +189,11 @@ class UBGraphicsScene: public UBCoreGraphicsScene, public UBItem, public std::en
         QGraphicsItem *itemForUuid(QUuid uuid);
 
         void moveTo(const QPointF& pPoint);
+
+        // openboard-tni : outil formes
+        void drawShapePreview(const QPointF& pCurrentPoint);
+        void clearShapePreview();
+        void addShapeItem(UBGraphicsPolygonItem* item);
         void drawLineTo(const QPointF& pEndPoint, const qreal& pWidth, bool bLineStyle);
         void drawLineTo(const QPointF& pEndPoint, const qreal& pStartWidth, const qreal& endWidth, bool bLineStyle);
         void eraseLineTo(const QPointF& pEndPoint, const qreal& pWidth);
@@ -487,6 +492,10 @@ signals:
         UBZLayerController *mZLayerController;
         UBGraphicsPolygonItem* mpLastPolygon;
         UBGraphicsPolygonItem* mTempPolygon;
+
+        // openboard-tni : forme en cours de tracé
+        QPointF mShapeStartPoint;
+        QList<UBGraphicsPolygonItem*> mShapePreviewItems;
 
         bool mDrawWithCompass;
         UBGraphicsPolygonItem *mCurrentPolygon;

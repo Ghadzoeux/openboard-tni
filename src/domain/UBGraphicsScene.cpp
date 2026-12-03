@@ -77,6 +77,7 @@
 #include "domain/UBGraphicsGroupContainerItem.h"
 
 #include "UBGraphicsStroke.h"
+#include "gui/UBShapeToolButton.h"
 
 #include "core/memcheck.h"
 
@@ -411,7 +412,27 @@ bool UBGraphicsScene::inputDevicePress(const QPointF& scenePos, const qreal& pre
 
         UBStylusTool::Enum currentTool = (UBStylusTool::Enum)UBDrawingController::drawingController()->stylusTool();
 
-        if (UBDrawingController::drawingController()->isDrawingTool()) {
+        if (currentTool == UBStylusTool::Shape) {
+            // openboard-tni : outil formes. Rien n'est dessiné à l'appui ; la forme apparaît
+            // pendant le déplacement et devient un trait (groupe de polygones) au relâchement.
+            if (mCurrentStroke && mCurrentStroke->polygons().empty()){
+                delete mCurrentStroke;
+                mCurrentStroke = NULL;
+            }
+
+            mAddedItems.clear();
+            mRemovedItems.clear();
+            mShapePreviewItems.clear();
+
+            QPointF pos = scenePos;
+            if (isSnapping())
+                pos += snap(scenePos);
+
+            moveTo(pos);
+            mShapeStartPoint = pos;
+            accepted = true;
+        }
+        else if (UBDrawingController::drawingController()->isDrawingTool()) {
             // -----------------------------------------------------------------
             // We fall here if we are using the Pen, the Marker or the Line tool
             // -----------------------------------------------------------------
@@ -533,7 +554,11 @@ bool UBGraphicsScene::inputDeviceMove(const QPointF& scenePos, const qreal& pres
 
     if (mInputDeviceIsPressed)
     {
-        if (dc->isDrawingTool())
+        if (currentTool == UBStylusTool::Shape)
+        {
+            drawShapePreview(position);
+        }
+        else if (dc->isDrawingTool())
         {
             qreal width = 0;
 
@@ -703,6 +728,9 @@ bool UBGraphicsScene::inputDeviceRelease(int tool, Qt::KeyboardModifiers modifie
 
     UBStylusTool::Enum currentTool = (UBStylusTool::Enum)tool;
     UBDrawingController *dc = UBDrawingController::drawingController();
+
+    if (currentTool == UBStylusTool::Shape)
+        mShapePreviewItems.clear();
 
     if (dc->isDrawingTool(tool) || mDrawWithCompass)
     {
@@ -941,6 +969,85 @@ void UBGraphicsScene::DisposeMagnifierQWidgets()
     {
     }
 
+}
+
+void UBGraphicsScene::drawShapePreview(const QPointF& pCurrentPoint)
+{
+    UBDrawingController* dc = UBDrawingController::drawingController();
+
+    QPointF end = pCurrentPoint;
+    if (isSnapping())
+        end += snap(pCurrentPoint);
+
+    clearShapePreview();
+
+    QPainterPath path = UBShapeOptions::shapePath(mShapeStartPoint, end);
+    if (path.isEmpty())
+        return;
+
+    // contour aplati (les arcs du cercle et des coins arrondis deviennent des segments)
+    QPolygonF polygon = path.toFillPolygon();
+    if (polygon.size() < 3)
+        return;
+
+    if (!mCurrentStroke)
+        mCurrentStroke = new UBGraphicsStroke(shared_from_this());
+
+    // 1) remplissage, dessous
+    QColor fillLight = UBShapeOptions::fillColor(false);
+    QColor fillDark = UBShapeOptions::fillColor(true);
+    if (fillLight.isValid() && fillDark.isValid())
+    {
+        UBGraphicsPolygonItem* fillItem = polygonToPolygonItem(polygon);
+        fillItem->setColorOnLightBackground(fillLight);
+        fillItem->setColorOnDarkBackground(fillDark);
+        fillItem->setColor(mDarkBackground ? fillDark : fillLight);
+        addShapeItem(fillItem);
+    }
+
+    // 2) contour, dessus : un segment à bouts arrondis par côté, à la couleur et l'épaisseur du stylo
+    if (UBShapeOptions::effectiveOutline())
+    {
+        qreal width = dc->currentToolWidth();
+        width /= UBApplication::boardController->systemScaleFactor();
+        width /= UBApplication::boardController->currentZoom();
+
+        for (int i = 0; i + 1 < polygon.size(); i++)
+        {
+            QLineF segment(polygon.at(i), polygon.at(i + 1));
+            if (segment.length() < 0.01)
+                continue;
+
+            addShapeItem(lineToPolygonItem(segment, width));
+        }
+    }
+}
+
+void UBGraphicsScene::addShapeItem(UBGraphicsPolygonItem* item)
+{
+    addPolygonItemToCurrentStroke(item);
+    mShapePreviewItems.append(item);
+}
+
+void UBGraphicsScene::clearShapePreview()
+{
+    if (mShapePreviewItems.isEmpty())
+        return;
+
+    foreach (UBGraphicsPolygonItem* item, mShapePreviewItems)
+    {
+        mAddedItems.remove(item);
+        mPreviousPolygonItems.removeAll(item);
+        removeItem(item);
+        UBCoreGraphicsScene::removeItemFromDeletion(item);
+        delete item;   // retire aussi l'élément du trait courant
+    }
+
+    mShapePreviewItems.clear();
+    mpLastPolygon = NULL;
+
+    // le trait courant ne contenait que la forme : il est supprimé avec son dernier polygone
+    mCurrentStroke = NULL;
 }
 
 void UBGraphicsScene::moveTo(const QPointF &pPoint)
@@ -1213,14 +1320,18 @@ void UBGraphicsScene::recolorAllItems()
     bool currentIslight = isLightBackground();
     foreach (QGraphicsItem *item, items()) {
         if (item->type() == UBGraphicsStrokesGroup::Type) {
-            UBGraphicsStrokesGroup *curGroup = static_cast<UBGraphicsStrokesGroup*>(item);
-            QColor compareColor =  curGroup->color(currentIslight ? UBGraphicsStrokesGroup::colorOnDarkBackground
-                                                                  : UBGraphicsStrokesGroup::colorOnLightBackground);
+            // openboard-tni : recoloriage polygone par polygone. Un groupe peut contenir plusieurs couleurs
+            // (forme = remplissage + contour) ; pour un trait ordinaire, le résultat est identique.
+            foreach (QGraphicsItem *child, item->childItems()) {
+                if (child->type() != UBGraphicsPolygonItem::Type)
+                    continue;
 
-            if (curGroup->color() == compareColor) {
-                QColor newColor = curGroup->color(!currentIslight ? UBGraphicsStrokesGroup::colorOnDarkBackground
-                                                                  : UBGraphicsStrokesGroup::colorOnLightBackground);
-                curGroup->setColor(newColor);
+                UBGraphicsPolygonItem *polygon = static_cast<UBGraphicsPolygonItem*>(child);
+                QColor compareColor = currentIslight ? polygon->colorOnDarkBackground() : polygon->colorOnLightBackground();
+
+                if (polygon->color() == compareColor) {
+                    polygon->setColor(currentIslight ? polygon->colorOnLightBackground() : polygon->colorOnDarkBackground());
+                }
             }
         }
 

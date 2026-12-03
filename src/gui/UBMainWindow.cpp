@@ -83,6 +83,17 @@ UBMainWindow::UBMainWindow(QWidget *parent, Qt::WindowFlags flags)
 
     UBShortcutManager::shortcutManager()->addMainActions(this);
 
+    // openboard-tni : action de l'outil formes, rangée avec les autres outils du stylet
+    actionShape = new QAction(this);
+    actionShape->setObjectName("actionShape");
+    actionShape->setCheckable(true);
+    QIcon shapeIcon;
+    shapeIcon.addFile(":/images/stylusPalette/shape.png", QSize(), QIcon::Normal, QIcon::Off);
+    shapeIcon.addFile(":/images/stylusPalette/shapeOn.png", QSize(), QIcon::Normal, QIcon::On);
+    actionShape->setIcon(shapeIcon);
+    actionShape->setText(tr("Shapes"));
+    actionShape->setToolTip(tr("Draw shapes (rectangle, square, circle)"));
+
     setupMenuBar();
 }
 
@@ -156,6 +167,7 @@ void UBMainWindow::setupMenuBar()
     toolsMenu->addAction(actionEraser);
     toolsMenu->addAction(actionLine);
     toolsMenu->addAction(actionText);
+    toolsMenu->addAction(actionShape);
     toolsMenu->addSeparator();
     toolsMenu->addAction(actionSelector);
     toolsMenu->addAction(actionHand);

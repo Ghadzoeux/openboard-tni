@@ -74,7 +74,8 @@ struct UBStylusTool
         Pointer,
         Line,
         Text,
-        Capture
+        Capture,
+        Shape       // openboard-tni : outil formes (rectangle, carré, cercle)
     };
 };
 

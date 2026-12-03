@@ -13,6 +13,8 @@ target_sources(${PROJECT_NAME} PRIVATE
     UBCircleFrame.h
     UBColorPaletteButton.cpp
     UBColorPaletteButton.h
+    UBShapeToolButton.cpp
+    UBShapeToolButton.h
     UBColorPicker.cpp
     UBColorPicker.h
     UBDockDownloadWidget.cpp

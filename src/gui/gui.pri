@@ -12,6 +12,7 @@ HEADERS +=  \
     src/gui/UBDocumentThumbnailsView.h \
     src/gui/UBCircleFrame.h \
     src/gui/UBColorPaletteButton.h \
+    src/gui/UBShapeToolButton.h \
     src/gui/UBColorPicker.h \
     src/gui/UBWidgetMirror.h \
     src/gui/UBScreenMirror.h \
@@ -62,6 +63,7 @@ SOURCES +=  \
     src/gui/UBDocumentThumbnailsView.cpp \
     src/gui/UBCircleFrame.cpp \
     src/gui/UBColorPaletteButton.cpp \
+    src/gui/UBShapeToolButton.cpp \
     src/gui/UBColorPicker.cpp \
     src/gui/UBWidgetMirror.cpp \
     src/gui/UBScreenMirror.cpp \

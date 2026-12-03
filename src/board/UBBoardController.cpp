@@ -77,6 +77,7 @@
 #include "gui/UBToolWidget.h"
 #include "gui/UBToolbarButtonGroup.h"
 #include "gui/UBColorPaletteButton.h"
+#include "gui/UBShapeToolButton.h"
 
 #include "podcast/UBPodcastController.h"
 
@@ -381,6 +382,15 @@ void UBBoardController::setupToolbar()
 
     colorChoice->displayText(QVariant(settings->appToolBarDisplayText->get().toBool()));
     colorChoice->colorPaletteChanged();
+
+    // openboard-tni : bouton « Forme » (rectangle, carré, cercle ; contour et remplissage)
+    UBShapeToolButton *shapeChoice = new UBShapeToolButton(mMainWindow->boardToolBar);
+    shapeChoice->setLabel(tr("Shape"));
+    mMainWindow->boardToolBar->insertWidget(mMainWindow->actionBackgrounds, shapeChoice);
+    connect(settings->appToolBarDisplayText, SIGNAL(changed(QVariant)), shapeChoice, SLOT(displayText(QVariant)));
+    connect(UBDrawingController::drawingController(), SIGNAL(stylusToolChanged(int,int)), shapeChoice, SLOT(stylusToolChanged(int)));
+    connect(UBDrawingController::drawingController(), SIGNAL(colorPaletteChanged()), shapeChoice, SLOT(refresh()));
+    shapeChoice->displayText(QVariant(settings->appToolBarDisplayText->get().toBool()));
 
     // Setup line width choice widget
     QList<QAction *> lineWidthActions;
@@ -2117,6 +2127,7 @@ void UBBoardController::setColorIndex(int pColorIndex)
 
     if (UBDrawingController::drawingController()->stylusTool() != UBStylusTool::Marker &&
             UBDrawingController::drawingController()->stylusTool() != UBStylusTool::Line &&
+            UBDrawingController::drawingController()->stylusTool() != UBStylusTool::Shape &&
             UBDrawingController::drawingController()->stylusTool() != UBStylusTool::Text &&
             UBDrawingController::drawingController()->stylusTool() != UBStylusTool::Selector)
     {
@@ -2125,6 +2136,7 @@ void UBBoardController::setColorIndex(int pColorIndex)
 
     if (UBDrawingController::drawingController()->stylusTool() == UBStylusTool::Pen ||
             UBDrawingController::drawingController()->stylusTool() == UBStylusTool::Line ||
+            UBDrawingController::drawingController()->stylusTool() == UBStylusTool::Shape ||
             UBDrawingController::drawingController()->stylusTool() == UBStylusTool::Text ||
             UBDrawingController::drawingController()->stylusTool() == UBStylusTool::Selector)
     {

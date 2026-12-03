@@ -47,6 +47,9 @@ class UBMainWindow : public QMainWindow, public Ui::MainWindow
         UBMainWindow(QWidget *parent = 0, Qt::WindowFlags flags = {});
         virtual ~UBMainWindow();
 
+        // openboard-tni : outil formes (créé par le code, absent du fichier .ui)
+        QAction* actionShape;
+
         void addBoardWidget(QWidget *pWidget);
         void switchToBoardWidget();
 

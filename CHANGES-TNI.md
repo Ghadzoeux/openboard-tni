@@ -16,3 +16,23 @@ Base : OpenBoard, étiquette `v1.7.7` (https://github.com/OpenBoard-org/OpenBoar
 Fichiers principaux : `src/gui/UBColorPaletteButton.*` (nouveau), `src/gui/UBMainWindow.cpp`,
 `src/board/UBBoardController.cpp`, `src/core/UBSettings.cpp`, `src/core/UBSetting.*`,
 `resources/etc/OpenBoard.config`, traductions `resources/i18n/OpenBoard_fr*.ts`.
+
+## Phase 2
+
+- **Outil Formes** : rectangle, carré et cercle, tracés en tirant au stylet. Coins droits ou arrondis
+  (rectangle et carré), contour et/ou remplissage au choix.
+  - Bouton « Forme » dans la barre d'outils du haut : choix de la forme, coins arrondis, contour,
+    couleur de remplissage (16 couleurs de la palette ou « Aucun »). Choisir une forme active l'outil.
+  - Icône de l'outil dans la palette des stylets, et entrée « Formes » dans le menu Outils.
+  - Contour : couleur et épaisseur du stylo (bouton « Couleur » et « Trait »).
+  - Une forme terminée se comporte comme un trait : déplaçable et redimensionnable avec l'outil
+    de sélection, effaçable à la gomme, annulable.
+  - Sans remplissage, le contour est toujours tracé (sinon la forme serait invisible).
+- **Fond clair / foncé** : les traits sont recolorés polygone par polygone (une forme garde
+  la couleur de son contour et celle de son remplissage).
+- **Enregistrement** : un polygone dont la couleur diffère de celle de son groupe garde ses propres
+  couleurs dans le fichier (compatible avec OpenBoard d'origine).
+
+Fichiers principaux : `src/gui/UBShapeToolButton.*` (nouveau), `src/domain/UBGraphicsScene.cpp`,
+`src/board/UBDrawingController.cpp`, `src/adaptors/UBSvgSubsetAdaptor.cpp`, `src/core/UB.h`,
+icônes `resources/images/stylusPalette/shape*.png`.

@@ -65,6 +65,7 @@ UBStylusPalette::UBStylusPalette(QWidget *parent, Qt::Orientation orient)
     actions << UBApplication::mainWindow->actionLine;
     actions << UBApplication::mainWindow->actionText;
     actions << UBApplication::mainWindow->actionCapture;
+    actions << UBApplication::mainWindow->actionShape;   // openboard-tni : rang 12 = UBStylusTool::Shape
 
     if(UBPlatformUtils::hasVirtualKeyboard())
     {

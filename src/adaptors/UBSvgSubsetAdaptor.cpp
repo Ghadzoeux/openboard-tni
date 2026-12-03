@@ -1282,6 +1282,11 @@ bool UBSvgSubsetAdaptor::UBSvgSubsetWriter::persistScene(std::shared_ptr<UBDocum
 
     bool groupHoldsInfo = false;
 
+    // openboard-tni : couleurs écrites sur le groupe <g> du trait ouvert ; un polygone de couleur
+    // différente (remplissage et contour d'une forme) garde ses propres couleurs.
+    QColor groupDarkColor;
+    QColor groupLightColor;
+
     while (!items.empty())
     {
         QGraphicsItem *item = items.takeFirst();
@@ -1322,6 +1327,8 @@ bool UBSvgSubsetAdaptor::UBSvgSubsetWriter::persistScene(std::shared_ptr<UBDocum
                                                   , "fill-on-dark-background", colorOnDarkBackground.name());
                         mXmlWriter.writeAttribute(UBSettings::uniboardDocumentNamespaceUri
                                                   , "fill-on-light-background", colorOnLightBackground.name());
+                        groupDarkColor = colorOnDarkBackground;
+                        groupLightColor = colorOnLightBackground;
 
                         mXmlWriter.writeAttribute(UBSettings::uniboardDocumentNamespaceUri, "uuid", UBStringUtils::toCanonicalUuid(sg->uuid()));
 
@@ -1365,7 +1372,7 @@ bool UBSvgSubsetAdaptor::UBSvgSubsetWriter::persistScene(std::shared_ptr<UBDocum
             UBGraphicsStroke* stroke = dynamic_cast<UBGraphicsStroke* >(currentStroke);
 
             if (stroke && stroke->hasPressure())
-                polygonItemToSvgPolygon(polygonItem, groupHoldsInfo);
+                polygonItemToSvgPolygon(polygonItem, groupHoldsInfo, groupDarkColor, groupLightColor);
 
             else if (polygonItem->isNominalLine())
                 polygonItemToSvgLine(polygonItem, groupHoldsInfo);
@@ -1719,7 +1726,8 @@ void UBSvgSubsetAdaptor::UBSvgSubsetWriter::strokeToSvgPolygon(UBGraphicsStroke*
     }
 }
 
-void UBSvgSubsetAdaptor::UBSvgSubsetWriter::polygonItemToSvgPolygon(UBGraphicsPolygonItem* polygonItem, bool groupHoldsInfo)
+void UBSvgSubsetAdaptor::UBSvgSubsetWriter::polygonItemToSvgPolygon(UBGraphicsPolygonItem* polygonItem, bool groupHoldsInfo,
+                                                                    const QColor& groupDarkColor, const QColor& groupLightColor)
 {
 
     QPolygonF polygon = polygonItem->polygon();
@@ -1760,6 +1768,15 @@ void UBSvgSubsetAdaptor::UBSvgSubsetWriter::polygonItemToSvgPolygon(UBGraphicsPo
         if (!groupHoldsInfo)
         {
             mXmlWriter.writeAttribute(UBSettings::uniboardDocumentNamespaceUri, "z-value", QString("%1").arg(polygonItem->zValue()));
+            mXmlWriter.writeAttribute(UBSettings::uniboardDocumentNamespaceUri
+                                      , "fill-on-dark-background", polygonItem->colorOnDarkBackground().name());
+            mXmlWriter.writeAttribute(UBSettings::uniboardDocumentNamespaceUri
+                                      , "fill-on-light-background", polygonItem->colorOnLightBackground().name());
+        }
+        else if ((groupDarkColor.isValid() && polygonItem->colorOnDarkBackground().name() != groupDarkColor.name())
+                 || (groupLightColor.isValid() && polygonItem->colorOnLightBackground().name() != groupLightColor.name()))
+        {
+            // openboard-tni : couleur différente de celle du groupe (forme : contour et remplissage)
             mXmlWriter.writeAttribute(UBSettings::uniboardDocumentNamespaceUri
                                       , "fill-on-dark-background", polygonItem->colorOnDarkBackground().name());
             mXmlWriter.writeAttribute(UBSettings::uniboardDocumentNamespaceUri

@@ -2034,6 +2034,9 @@ void UBBoardView::setToolCursor (int tool)
     case UBStylusTool::Capture:
         controlViewport->setCursor (UBResources::resources ()->penCursor);
         break;
+    case UBStylusTool::Shape:
+        controlViewport->setCursor (Qt::CrossCursor);
+        break;
     default:
         Q_ASSERT (false);
         //failsafe
