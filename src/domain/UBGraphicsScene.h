@@ -193,6 +193,7 @@ class UBGraphicsScene: public UBCoreGraphicsScene, public UBItem, public std::en
         // openboard-tni : outil formes
         void drawShapePreview(const QPointF& pCurrentPoint);
         void clearShapePreview();
+        void commitShapePreview();
         void addShapeItem(UBGraphicsPolygonItem* item);
         void drawLineTo(const QPointF& pEndPoint, const qreal& pWidth, bool bLineStyle);
         void drawLineTo(const QPointF& pEndPoint, const qreal& pStartWidth, const qreal& endWidth, bool bLineStyle);

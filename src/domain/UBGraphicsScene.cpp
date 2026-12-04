@@ -410,6 +410,9 @@ bool UBGraphicsScene::inputDevicePress(const QPointF& scenePos, const qreal& pre
     else {
         mInputDeviceIsPressed = true;
 
+        // openboard-tni : une forme restée en prévisualisation (relâchement perdu) est supprimée
+        clearShapePreview();
+
         UBStylusTool::Enum currentTool = (UBStylusTool::Enum)UBDrawingController::drawingController()->stylusTool();
 
         if (currentTool == UBStylusTool::Shape) {
@@ -422,7 +425,6 @@ bool UBGraphicsScene::inputDevicePress(const QPointF& scenePos, const qreal& pre
 
             mAddedItems.clear();
             mRemovedItems.clear();
-            mShapePreviewItems.clear();
 
             QPointF pos = scenePos;
             if (isSnapping())
@@ -730,7 +732,9 @@ bool UBGraphicsScene::inputDeviceRelease(int tool, Qt::KeyboardModifiers modifie
     UBDrawingController *dc = UBDrawingController::drawingController();
 
     if (currentTool == UBStylusTool::Shape)
-        mShapePreviewItems.clear();
+        commitShapePreview();
+    else
+        clearShapePreview();
 
     if (dc->isDrawingTool(tool) || mDrawWithCompass)
     {
@@ -973,6 +977,9 @@ void UBGraphicsScene::DisposeMagnifierQWidgets()
 
 void UBGraphicsScene::drawShapePreview(const QPointF& pCurrentPoint)
 {
+    // openboard-tni : les éléments de prévisualisation sont posés directement dans la scène, hors de
+    // tout trait ; ils ne rejoignent le trait courant qu'au relâchement (commitShapePreview).
+    // Un geste interrompu (stylet décroché, relâchement perdu) ne laisse donc aucun trait incohérent.
     UBDrawingController* dc = UBDrawingController::drawingController();
 
     QPointF end = pCurrentPoint;
@@ -989,9 +996,6 @@ void UBGraphicsScene::drawShapePreview(const QPointF& pCurrentPoint)
     QPolygonF polygon = path.toFillPolygon();
     if (polygon.size() < 3)
         return;
-
-    if (!mCurrentStroke)
-        mCurrentStroke = new UBGraphicsStroke(shared_from_this());
 
     // 1) remplissage, dessous
     QColor fillLight = UBShapeOptions::fillColor(false);
@@ -1025,7 +1029,7 @@ void UBGraphicsScene::drawShapePreview(const QPointF& pCurrentPoint)
 
 void UBGraphicsScene::addShapeItem(UBGraphicsPolygonItem* item)
 {
-    addPolygonItemToCurrentStroke(item);
+    addItem(item);
     mShapePreviewItems.append(item);
 }
 
@@ -1036,18 +1040,31 @@ void UBGraphicsScene::clearShapePreview()
 
     foreach (UBGraphicsPolygonItem* item, mShapePreviewItems)
     {
-        mAddedItems.remove(item);
-        mPreviousPolygonItems.removeAll(item);
         removeItem(item);
         UBCoreGraphicsScene::removeItemFromDeletion(item);
-        delete item;   // retire aussi l'élément du trait courant
+        delete item;   // n'appartient à aucun trait : suppression sans effet de bord
     }
 
     mShapePreviewItems.clear();
-    mpLastPolygon = NULL;
+}
 
-    // le trait courant ne contenait que la forme : il est supprimé avec son dernier polygone
-    mCurrentStroke = NULL;
+void UBGraphicsScene::commitShapePreview()
+{
+    if (mShapePreviewItems.isEmpty())
+        return;
+
+    if (!mCurrentStroke)
+        mCurrentStroke = new UBGraphicsStroke(shared_from_this());
+
+    // les éléments rejoignent le trait courant ; le code de relâchement existant les groupe ensuite
+    foreach (UBGraphicsPolygonItem* item, mShapePreviewItems)
+    {
+        removeItem(item);
+        UBCoreGraphicsScene::removeItemFromDeletion(item);
+        addPolygonItemToCurrentStroke(item);
+    }
+
+    mShapePreviewItems.clear();
 }
 
 void UBGraphicsScene::moveTo(const QPointF &pPoint)

@@ -113,6 +113,8 @@ win32 {
 
 
    LIBS += -lUser32
+   LIBS += -lDbgHelp
+   LIBS += -lShell32
    LIBS += -lGdi32
    LIBS += -lAdvApi32
    LIBS += -lOle32

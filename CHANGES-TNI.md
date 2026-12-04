@@ -36,3 +36,12 @@ Fichiers principaux : `src/gui/UBColorPaletteButton.*` (nouveau), `src/gui/UBMai
 Fichiers principaux : `src/gui/UBShapeToolButton.*` (nouveau), `src/domain/UBGraphicsScene.cpp`,
 `src/board/UBDrawingController.cpp`, `src/adaptors/UBSvgSubsetAdaptor.cpp`, `src/core/UB.h`,
 icônes `resources/images/stylusPalette/shape*.png`.
+
+### Correctifs après le premier test en classe
+
+- **Outil Formes plus robuste** : la prévisualisation n'appartient plus à aucun trait pendant le geste ;
+  elle n'est rattachée qu'au relâchement. Un geste interrompu (stylet décroché, relâchement perdu)
+  est nettoyé au prochain appui au lieu de laisser un état incohérent.
+- **Journal de plantage (Windows)** : en cas d'arrêt brutal, un fichier `OpenBoard-plantage.txt`
+  est écrit sur le Bureau avec la pile des fonctions en cours. Le zip contient `OpenBoard.pdb`
+  (informations de débogage), nécessaire pour que ce journal soit lisible.

@@ -1,5 +1,7 @@
 target_sources(${PROJECT_NAME} PRIVATE
     main.cpp
+    UBCrashHandler.cpp
+    UBCrashHandler.h
     UB.h
     UBApplication.cpp
     UBApplication.h
