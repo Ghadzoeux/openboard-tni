@@ -5,7 +5,7 @@ name: build-windows
 
 on:
   push:
-    branches: [ phase1-palette-menu, phase2-formes, ci-test ]
+    branches: [ phase1-palette-menu, phase2-formes, dev, ci-test ]
     paths: [ 'src/**', 'resources/**', 'OpenBoard.pro', 'plugins/**', '.github/workflows/windows.yml' ]
   workflow_dispatch:
 
@@ -94,12 +94,15 @@ jobs:
 
       - name: Archive
         shell: pwsh
-        run: Compress-Archive -Path build\win32\release\product\* -DestinationPath OpenBoard-tni-windows.zip
+        run: |
+          $n = (Select-String -Path version.txt -Pattern 'VERSION_TNI\s*=\s*(\d+)').Matches[0].Groups[1].Value
+          "TNI=$n" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Compress-Archive -Path build\win32\release\product\* -DestinationPath "OpenBoard-tni-$n-windows.zip"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: OpenBoard-tni-windows
-          path: OpenBoard-tni-windows.zip
+          name: OpenBoard-tni-${{ env.TNI }}-windows
+          path: OpenBoard-tni-${{ env.TNI }}-windows.zip
 
       - name: Journaux vers la branche ci-logs
         if: always()

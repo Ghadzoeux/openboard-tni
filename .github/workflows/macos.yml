@@ -6,7 +6,7 @@ name: build-macos
 
 on:
   push:
-    branches: [ phase1-palette-menu, phase2-formes, ci-test ]
+    branches: [ phase1-palette-menu, phase2-formes, dev, ci-test ]
     paths: [ 'src/**', 'resources/**', 'OpenBoard.pro', 'plugins/**', '.github/workflows/macos.yml' ]
   workflow_dispatch:
 
@@ -65,12 +65,14 @@ jobs:
           cd build/macx/release/product
           $(brew --prefix qt)/bin/macdeployqt OpenBoard.app > ../../../../logs/deploy.log 2>&1 || true
           codesign --force --deep -s - OpenBoard.app >> ../../../../logs/deploy.log 2>&1 || true
-          ditto -c -k --keepParent OpenBoard.app ../../../../OpenBoard-tni-macos.zip
+          N=$(sed -n 's/^VERSION_TNI *= *\([0-9]*\).*/\1/p' ../../../../version.txt)
+          echo "TNI=$N" >> "$GITHUB_ENV"
+          ditto -c -k --keepParent OpenBoard.app ../../../../OpenBoard-tni-$N-macos.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: OpenBoard-tni-macos
-          path: OpenBoard-tni-macos.zip
+          name: OpenBoard-tni-${{ env.TNI }}-macos
+          path: OpenBoard-tni-${{ env.TNI }}-macos.zip
 
       - name: Journaux vers la branche ci-logs-macos
         if: always()

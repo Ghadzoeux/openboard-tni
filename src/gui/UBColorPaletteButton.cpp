@@ -27,6 +27,9 @@
 #include "UBColorPaletteButton.h"
 
 #include <QGridLayout>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QVBoxLayout>
 #include <QMenu>
 #include <QPainter>
 #include <QPixmap>
@@ -213,4 +216,157 @@ QIcon UBColorPaletteButton::swatchIcon(const QColor& color, bool selected) const
 
     painter.end();
     return QIcon(pixmap);
+}
+
+
+// ---------------------------------------------------------------------------------------------
+// UBColorSwatchBar
+// ---------------------------------------------------------------------------------------------
+
+namespace
+{
+    const int kBarSwatchSize = 30;   // 16 x ~34 px = environ 550 px de large (écran 1920 px)
+
+    QIcon barSwatchIcon(const QColor& color, bool selected)
+    {
+        const int size = kBarSwatchSize;
+        QPixmap pixmap(size, size);
+        pixmap.fill(Qt::transparent);
+
+        QColor opaque = color;
+        opaque.setAlpha(255);
+
+        QPainter painter(&pixmap);
+        painter.setRenderHint(QPainter::Antialiasing, true);
+        painter.setPen(QPen(QColor(90, 90, 90), 1));
+        painter.setBrush(opaque);
+
+        if (selected)
+        {
+            // couleur choisie : pastille pleine taille avec double anneau noir et blanc
+            painter.drawRoundedRect(QRectF(3, 3, size - 6, size - 6), 5, 5);
+            painter.setBrush(Qt::NoBrush);
+            painter.setPen(QPen(Qt::black, 2.5));
+            painter.drawRoundedRect(QRectF(1.25, 1.25, size - 2.5, size - 2.5), 6, 6);
+            painter.setPen(QPen(Qt::white, 1));
+            painter.drawRoundedRect(QRectF(3, 3, size - 6, size - 6), 5, 5);
+        }
+        else
+        {
+            painter.drawRoundedRect(QRectF(5, 5, size - 10, size - 10), 4, 4);
+        }
+
+        painter.end();
+        return QIcon(pixmap);
+    }
+}
+
+UBColorSwatchBar::UBColorSwatchBar(QWidget *parent)
+    : QWidget(parent)
+    , mLabel(nullptr)
+    , mCurrentIndex(0)
+{
+    setObjectName("ubColorSwatchBar");
+
+    QVBoxLayout* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(4, 0, 4, 0);
+    layout->setSpacing(0);
+
+    QHBoxLayout* row = new QHBoxLayout();
+    row->setContentsMargins(0, 0, 0, 0);
+    row->setSpacing(2);
+
+    for (int i = 0; i < 16; i++)
+    {
+        QToolButton* swatch = new QToolButton(this);
+        swatch->setObjectName("ubColorSwatch");
+        swatch->setAutoRaise(true);
+        swatch->setFixedSize(kBarSwatchSize + 2, kBarSwatchSize + 2);
+        swatch->setIconSize(QSize(kBarSwatchSize, kBarSwatchSize));
+        swatch->setFocusPolicy(Qt::NoFocus);
+        swatch->setProperty("swatchIndex", i);
+        connect(swatch, SIGNAL(clicked()), this, SLOT(swatchClicked()));
+        row->addWidget(swatch);
+        mSwatches.append(swatch);
+    }
+    layout->addLayout(row);
+
+    mLabel = new QLabel(this);
+    mLabel->setAlignment(Qt::AlignHCenter | Qt::AlignTop);
+    layout->addWidget(mLabel);
+}
+
+UBColorSwatchBar::~UBColorSwatchBar()
+{
+    // NOOP : les enfants sont détruits avec le parent Qt
+}
+
+void UBColorSwatchBar::setLabel(const QString& label)
+{
+    mLabel->setText(label);
+    setToolTip(label);
+}
+
+void UBColorSwatchBar::displayText(QVariant display)
+{
+    mLabel->setVisible(display.toBool());
+}
+
+void UBColorSwatchBar::setCurrentIndex(int index)
+{
+    if (index < 0 || index >= mColors.size())
+        return;
+
+    mCurrentIndex = index;
+    rebuildSwatches();
+}
+
+void UBColorSwatchBar::colorPaletteChanged()
+{
+    UBSettings* settings = UBSettings::settings();
+    bool isDarkBackground = settings->isDarkBackground();
+    int tool = UBDrawingController::drawingController()->stylusTool();
+
+    if (tool == UBStylusTool::Marker)
+    {
+        mColors = settings->markerColors(isDarkBackground);
+        mCurrentIndex = settings->markerColorIndex();
+    }
+    else
+    {
+        mColors = settings->penColors(isDarkBackground);
+        mCurrentIndex = settings->penColorIndex();
+    }
+
+    if (mCurrentIndex < 0 || mCurrentIndex >= mColors.size())
+        mCurrentIndex = 0;
+
+    rebuildSwatches();
+}
+
+void UBColorSwatchBar::swatchClicked()
+{
+    QToolButton* swatch = qobject_cast<QToolButton*>(sender());
+    if (!swatch)
+        return;
+
+    int index = swatch->property("swatchIndex").toInt();
+    if (index >= 0 && index < mColors.size())
+        emit activated(index);
+}
+
+void UBColorSwatchBar::rebuildSwatches()
+{
+    for (int i = 0; i < mSwatches.size(); i++)
+    {
+        QToolButton* swatch = mSwatches.at(i);
+        bool valid = i < mColors.size();
+        swatch->setVisible(valid);
+
+        if (valid)
+        {
+            swatch->setIcon(barSwatchIcon(mColors.at(i), i == mCurrentIndex));
+            swatch->setToolTip(mColors.at(i).name(QColor::HexRgb).toUpper());
+        }
+    }
 }

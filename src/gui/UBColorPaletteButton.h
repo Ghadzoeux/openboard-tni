@@ -79,4 +79,41 @@ class UBColorPaletteButton : public QToolButton
         QString              mLabel;
 };
 
+
+class QLabel;
+
+/**
+ * openboard-tni : les 16 couleurs directement dans la barre d'outils, sur une ligne,
+ * sans menu à ouvrir (remplace UBColorPaletteButton dans la barre du tableau).
+ */
+class UBColorSwatchBar : public QWidget
+{
+    Q_OBJECT
+
+    public:
+        explicit UBColorSwatchBar(QWidget *parent = nullptr);
+        virtual ~UBColorSwatchBar();
+
+        void setLabel(const QString& label);
+
+    public slots:
+        void setCurrentIndex(int index);
+        void colorPaletteChanged();
+        void displayText(QVariant display);
+
+    signals:
+        void activated(int index);
+
+    private slots:
+        void swatchClicked();
+
+    private:
+        void rebuildSwatches();
+
+        QLabel*              mLabel;
+        QList<QToolButton*>  mSwatches;
+        QList<QColor>        mColors;
+        int                  mCurrentIndex;
+};
+
 #endif /* UBCOLORPALETTEBUTTON_H_ */

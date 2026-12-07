@@ -19,7 +19,8 @@ equals(VERSION_TYPE, r) {
 }
 
 
-LONG_VERSION = "$${VERSION}.$${SVN_VERSION}"
+# openboard-tni : la version affichée porte le numéro de livraison
+LONG_VERSION = "$${VERSION}-tni.$${VERSION_TNI}"
 macx:OSX_VERSION = "$${VERSION} (r$${SVN_VERSION})"
 
 VERSION_RC = $$VERSION_MAJ,$$VERSION_MIN,$$VERSION_PATCH,$$VERSION_TYPE,$$VERSION_BUILD

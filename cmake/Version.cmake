@@ -34,6 +34,11 @@ elseif(NOT VERSION_TYPE STREQUAL "r")
     set(VERSION_ERROR "VERSION_BUILD")
 endif()
 
+# openboard-tni : numéro de livraison
+if(version MATCHES "VERSION_TNI *= *([0-9]+)")
+    set(VERSION_TNI ${CMAKE_MATCH_1})
+endif()
+
 if (VERSION_ERROR)
     message(FATAL_ERROR "Error parsing version at " ${VERSION_ERROR})
 endif()
@@ -44,6 +49,11 @@ if(VERSION_TYPE STREQUAL "r")
     set(VERSION "${VERSION_NUMBER}")
 else()
     set(VERSION "${VERSION_NUMBER}-${VERSION_TYPE}.${VERSION_BUILD}")
+endif()
+
+# openboard-tni : numéro de livraison
+if(VERSION_TNI)
+    set(VERSION "${VERSION}-tni.${VERSION_TNI}")
 endif()
 
 message(STATUS "Version " ${VERSION})

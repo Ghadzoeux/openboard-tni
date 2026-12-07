@@ -361,7 +361,8 @@ void UBBoardController::setupToolbar()
     colorActions.append(mMainWindow->actionColor3);
     colorActions.append(mMainWindow->actionColor4);
 
-    UBColorPaletteButton *colorChoice = new UBColorPaletteButton(mMainWindow->boardToolBar);
+    // openboard-tni (tni-5) : les 16 couleurs directement dans la barre, sans menu à ouvrir
+    UBColorSwatchBar *colorChoice = new UBColorSwatchBar(mMainWindow->boardToolBar);
     colorChoice->setLabel(tr("Color"));
 
     mMainWindow->boardToolBar->insertWidget(mMainWindow->actionBackgrounds, colorChoice);

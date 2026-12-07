@@ -1,8 +1,11 @@
 # Modifications par rapport à OpenBoard 1.7.7
 
+Chaque version livrée porte un numéro **tni-N** (fichier `version.txt`, ligne `VERSION_TNI`),
+affiché dans le nom des zips et dans la version de l'application (`1.7.7-tni.N`).
+
 Base : OpenBoard, étiquette `v1.7.7` (https://github.com/OpenBoard-org/OpenBoard).
 
-## Phase 1
+## tni-1 — Phase 1
 
 - **Palette de 16 couleurs** (stylo et marqueur, fonds clair et foncé) au lieu de 5.
   Les 5 premières couleurs sont celles d'origine. Un seul bouton « Couleur » dans la barre d'outils
@@ -17,7 +20,11 @@ Fichiers principaux : `src/gui/UBColorPaletteButton.*` (nouveau), `src/gui/UBMai
 `src/board/UBBoardController.cpp`, `src/core/UBSettings.cpp`, `src/core/UBSetting.*`,
 `resources/etc/OpenBoard.config`, traductions `resources/i18n/OpenBoard_fr*.ts`.
 
-## Phase 2
+## tni-2 — Correctif Windows
+
+- Ajout de `zlib.dll`, du runtime Visual C++ et de `xpdfrc` dans le dossier Windows.
+
+## tni-3 — Phase 2
 
 - **Outil Formes** : rectangle, carré et cercle, tracés en tirant au stylet. Coins droits ou arrondis
   (rectangle et carré), contour et/ou remplissage au choix.
@@ -37,7 +44,7 @@ Fichiers principaux : `src/gui/UBShapeToolButton.*` (nouveau), `src/domain/UBGra
 `src/board/UBDrawingController.cpp`, `src/adaptors/UBSvgSubsetAdaptor.cpp`, `src/core/UB.h`,
 icônes `resources/images/stylusPalette/shape*.png`.
 
-### Correctifs après le premier test en classe
+## tni-4 — Correctifs après le premier test en classe
 
 - **Outil Formes plus robuste** : la prévisualisation n'appartient plus à aucun trait pendant le geste ;
   elle n'est rattachée qu'au relâchement. Un geste interrompu (stylet décroché, relâchement perdu)
@@ -45,3 +52,9 @@ icônes `resources/images/stylusPalette/shape*.png`.
 - **Journal de plantage (Windows)** : en cas d'arrêt brutal, un fichier `OpenBoard-plantage.txt`
   est écrit sur le Bureau avec la pile des fonctions en cours. Le zip contient `OpenBoard.pdb`
   (informations de débogage), nécessaire pour que ce journal soit lisible.
+
+## tni-5 — Couleurs dans la barre
+
+- Les 16 couleurs sont directement dans la barre d'outils, sur une ligne (environ 550 px),
+  sans menu à ouvrir. La couleur choisie est entourée.
+- Numéro de livraison dans la version de l'application et dans le nom des zips.
