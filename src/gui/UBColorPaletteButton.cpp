@@ -225,7 +225,8 @@ QIcon UBColorPaletteButton::swatchIcon(const QColor& color, bool selected) const
 
 namespace
 {
-    const int kBarSwatchSize = 30;   // 16 x ~34 px = environ 550 px de large (écran 1920 px)
+    // tni-6 : pastilles plus grandes et jointives (16 x 38 px = environ 610 px de large)
+    const int kBarSwatchSize = 36;
 
     QIcon barSwatchIcon(const QColor& color, bool selected)
     {
@@ -238,22 +239,20 @@ namespace
 
         QPainter painter(&pixmap);
         painter.setRenderHint(QPainter::Antialiasing, true);
+
+        // la pastille occupe tout le bouton
         painter.setPen(QPen(QColor(90, 90, 90), 1));
         painter.setBrush(opaque);
+        painter.drawRoundedRect(QRectF(1.5, 1.5, size - 3, size - 3), 5, 5);
 
         if (selected)
         {
-            // couleur choisie : pastille pleine taille avec double anneau noir et blanc
-            painter.drawRoundedRect(QRectF(3, 3, size - 6, size - 6), 5, 5);
+            // couleur choisie : anneau épais noir puis blanc, à l'intérieur de la pastille
             painter.setBrush(Qt::NoBrush);
-            painter.setPen(QPen(Qt::black, 2.5));
-            painter.drawRoundedRect(QRectF(1.25, 1.25, size - 2.5, size - 2.5), 6, 6);
-            painter.setPen(QPen(Qt::white, 1));
-            painter.drawRoundedRect(QRectF(3, 3, size - 6, size - 6), 5, 5);
-        }
-        else
-        {
-            painter.drawRoundedRect(QRectF(5, 5, size - 10, size - 10), 4, 4);
+            painter.setPen(QPen(Qt::black, 3));
+            painter.drawRoundedRect(QRectF(2.5, 2.5, size - 5, size - 5), 5, 5);
+            painter.setPen(QPen(Qt::white, 2));
+            painter.drawRoundedRect(QRectF(5, 5, size - 10, size - 10), 3, 3);
         }
 
         painter.end();
@@ -274,7 +273,7 @@ UBColorSwatchBar::UBColorSwatchBar(QWidget *parent)
 
     QHBoxLayout* row = new QHBoxLayout();
     row->setContentsMargins(0, 0, 0, 0);
-    row->setSpacing(2);
+    row->setSpacing(0);
 
     for (int i = 0; i < 16; i++)
     {
@@ -284,6 +283,7 @@ UBColorSwatchBar::UBColorSwatchBar(QWidget *parent)
         swatch->setFixedSize(kBarSwatchSize + 2, kBarSwatchSize + 2);
         swatch->setIconSize(QSize(kBarSwatchSize, kBarSwatchSize));
         swatch->setFocusPolicy(Qt::NoFocus);
+        swatch->setStyleSheet("QToolButton { border: none; padding: 0px; margin: 0px; }");
         swatch->setProperty("swatchIndex", i);
         connect(swatch, SIGNAL(clicked()), this, SLOT(swatchClicked()));
         row->addWidget(swatch);

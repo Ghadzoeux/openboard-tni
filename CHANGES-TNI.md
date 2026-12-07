@@ -58,3 +58,9 @@ icônes `resources/images/stylusPalette/shape*.png`.
 - Les 16 couleurs sont directement dans la barre d'outils, sur une ligne (environ 550 px),
   sans menu à ouvrir. La couleur choisie est entourée.
 - Numéro de livraison dans la version de l'application et dans le nom des zips.
+
+## tni-6 — Pastilles plus grandes, traductions
+
+- Pastilles de couleur plus grandes (36 px) et jointives, anneau de sélection plus épais.
+- Les traductions (français) sont désormais incluses dans les zips Windows et macOS :
+  elles étaient générées trop tard pendant la compilation et manquaient.

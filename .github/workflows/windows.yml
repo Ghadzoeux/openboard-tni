@@ -50,9 +50,10 @@ jobs:
       - name: Compilation
         run: |
           mkdir logs
+          rem traductions générées AVANT qmake, sinon elles ne sont pas copiées
+          lrelease OpenBoard.pro > logs\lrelease.log 2>&1
           qmake OpenBoard.pro CONFIG+=release CONFIG+=force_debug_info > logs\qmake.log 2>&1
           type logs\qmake.log
-          lrelease OpenBoard.pro > logs\lrelease.log 2>&1
           jom -j4 > logs\make.log 2>&1
           echo make exit code %ERRORLEVEL% >> logs\make.log
           if not exist build\win32\release\product\OpenBoard.exe exit /b 1
@@ -72,7 +73,10 @@ jobs:
           xcopy /y /s /i /q resources\startupHints %P%\startupHints
           xcopy /y /s /i /q resources\fonts %P%\fonts
           for /r build\win32\release %%f in (OpenBoard.pdb) do if exist "%%f" copy /y "%%f" %P%\
-          dir %P% > logs\product.log
+          if not exist %P%\i18n mkdir %P%\i18n
+          xcopy /y /q resources\i18n\*.qm %P%\i18n\
+          dir %P%\i18n >> logs\product.log
+          dir %P% >> logs\product.log
 
       - name: Contrôle des DLL manquantes
         shell: pwsh

@@ -51,11 +51,12 @@ jobs:
           echo "quazip: $QUAZIP_INC" >> logs/status.txt
           sed -i '' 's/-lquazip1-qt6.1.4/-lquazip1-qt6/' OpenBoard.pro
           QMAKE=$(brew --prefix qt)/bin/qmake
+          # traductions générées AVANT qmake, sinon elles ne sont pas copiées dans l'app
+          $(brew --prefix qt)/bin/lrelease OpenBoard.pro > logs/lrelease.log 2>&1 || true
           $QMAKE OpenBoard.pro CONFIG+=release \
             QMAKE_APPLE_DEVICE_ARCHS=arm64 \
             "INCLUDEPATH+=$QUAZIP_INC" "INCLUDEPATH+=$POPPLER/include/poppler" "INCLUDEPATH+=$POPPLER/include" "INCLUDEPATH+=$OPENSSL/include" "INCLUDEPATH+=$FFMPEG/include" "LIBS+=-L$FFMPEG/lib" \
             "LIBS+=-L$QUAZIP/lib" "LIBS+=-L$POPPLER/lib" "LIBS+=-L$OPENSSL/lib" > logs/qmake.log 2>&1; echo "qmake exit code $?" >> logs/status.txt
-          $(brew --prefix qt)/bin/lrelease OpenBoard.pro > logs/lrelease.log 2>&1 || true
           make -j4 > logs/make.log 2>&1; echo "make exit code $?" >> logs/status.txt
           ls build/macx/release/product >> logs/status.txt 2>&1 || true
           test -d build/macx/release/product/OpenBoard.app
