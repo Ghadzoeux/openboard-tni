@@ -314,6 +314,7 @@ class UBGraphicsItemDelegate : public QObject
         virtual void hideOnDisplayWhenSelected(bool hide);
         virtual void lock(bool lock);
         virtual void duplicate();
+        void setDuplicable(bool duplicable);   // openboard-tni
 
         void increaseZLevelUp();
         void increaseZLevelDown();
@@ -347,6 +348,7 @@ class UBGraphicsItemDelegate : public QObject
         QMenu* mMenu;
 
         QAction* mLockAction;
+        QAction* mDuplicableAction;   // openboard-tni
         QAction* mShowOnDisplayAction;
         QAction* mHideOnDisplayWhenSelectedAction;
         QAction* mSetAsBackgroundAction;

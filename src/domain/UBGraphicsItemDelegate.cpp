@@ -32,6 +32,8 @@
 #include <QDrag>
 
 #include "UBGraphicsItemDelegate.h"
+
+#include <QPainter>
 #include "UBGraphicsMediaItemDelegate.h"
 #include "UBGraphicsDelegateFrame.h"
 #include "UBGraphicsScene.h"
@@ -169,6 +171,7 @@ UBGraphicsItemDelegate::UBGraphicsItemDelegate(QGraphicsItem* pDelegated, QObjec
     , mZOrderDownButton(0)
     , mMenu(0)
     , mLockAction(0)
+    , mDuplicableAction(0)
     , mShowOnDisplayAction(0)
     , mGotoContentSourceAction(0)
     , mFrame(0)
@@ -622,6 +625,17 @@ void UBGraphicsItemDelegate::increaseZlevelBottom()
     }
 }
 
+void UBGraphicsItemDelegate::setDuplicable(bool duplicable)
+{
+    mDelegated->setData(UBGraphicsItemData::ItemDuplicable, QVariant(duplicable));
+    mDelegated->update();
+
+    // la page doit être réenregistrée
+    std::shared_ptr<UBGraphicsScene> scene = castUBGraphicsScene();
+    if (scene)
+        scene->setModified(true);
+}
+
 void UBGraphicsItemDelegate::lock(bool locked)
 {
     setLockedRecurs(locked, mDelegated);
@@ -792,6 +806,33 @@ void UBGraphicsItemDelegate::decorateMenu(QMenu* menu)
     mLockAction->setIcon(lockIcon);
     mLockAction->setCheckable(true);
 
+    // openboard-tni : glisser l'objet en laisse une copie (réserve d'étiquettes)
+    mDuplicableAction = menu->addAction(tr("Duplicable (drag a copy)"), this, SLOT(setDuplicable(bool)));
+    mDuplicableAction->setCheckable(true);
+    {
+        // icône d'état : logo bleu (activé) ou gris (désactivé), comme le cadenas de « Verrouillé »
+        QIcon duplicableIcon;
+        for (int on = 0; on < 2; on++)
+        {
+            QPixmap pixmap(22, 22);
+            pixmap.fill(Qt::transparent);
+            QPainter painter(&pixmap);
+            painter.setRenderHint(QPainter::Antialiasing, true);
+            QColor color = on ? QColor(42, 100, 192) : QColor(150, 150, 150);
+            painter.setPen(QPen(Qt::white, 1.5));
+            painter.setBrush(color);
+            painter.drawEllipse(QRectF(1, 1, 20, 20));
+            painter.setPen(QPen(Qt::white, 1.4));
+            painter.setBrush(Qt::NoBrush);
+            painter.drawRoundedRect(QRectF(5, 4.5, 7.5, 9), 1.5, 1.5);
+            painter.setBrush(color);
+            painter.drawRoundedRect(QRectF(8.5, 7.5, 7.5, 9), 1.5, 1.5);
+            painter.end();
+            duplicableIcon.addPixmap(pixmap, QIcon::Normal, on ? QIcon::On : QIcon::Off);
+        }
+        mDuplicableAction->setIcon(duplicableIcon);
+    }
+
     mShowOnDisplayAction = mMenu->addAction(tr("Visible on Extended Screen"), this, SLOT(showOnDisplay(bool)));
     mShowOnDisplayAction->setCheckable(true);
 
@@ -830,6 +871,9 @@ void UBGraphicsItemDelegate::updateMenuActionState()
 {
     if (mLockAction)
         mLockAction->setChecked(isLocked());
+
+    if (mDuplicableAction)
+        mDuplicableAction->setChecked(mDelegated->data(UBGraphicsItemData::ItemDuplicable).toBool());
 
     if (mShowOnDisplayAction && !mDelegated->data(UBGraphicsItemData::ItemIsHiddenOnDisplay).toBool())
     {

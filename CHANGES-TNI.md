@@ -64,3 +64,15 @@ icônes `resources/images/stylusPalette/shape*.png`.
 - Pastilles de couleur plus grandes (36 px) et jointives, anneau de sélection plus épais.
 - Les traductions (français) sont désormais incluses dans les zips Windows et macOS :
   elles étaient générées trop tard pendant la compilation et manquaient.
+
+## tni-7 — Objets duplicables (phase 3)
+
+- Nouvelle case **« Duplicable (glisser une copie) »** dans le menu de chaque objet (à côté de « Verrouillé »).
+- Glisser un objet duplicable laisse l'original en place : c'est une copie qui part avec le stylet.
+  Les copies ne sont pas duplicables. Fonctionne avec l'outil de sélection et l'outil d'interaction.
+- Une réserve **verrouillée** reste duplicable (elle ne bouge pas, mais on peut en tirer des copies).
+  Pour déplacer la réserve elle-même : décocher « Duplicable » (et « Verrouillé »).
+- Petit **logo bleu** en haut à droite des objets duplicables (affiché à l'écran seulement,
+  absent des exports et vignettes). Icône d'état dans le menu.
+- Propriété enregistrée dans le document (attribut `ub:duplicable`) et conservée à la réouverture.
+- Annuler supprime la dernière copie tirée.

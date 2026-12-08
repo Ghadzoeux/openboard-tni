@@ -193,6 +193,8 @@ void UBBoardView::init ()
 
     setMovingItem(NULL);
     mWidgetMoved = false;
+    mDuplicateHandled = false;
+    mDraggingDuplicate = false;
 }
 
 std::shared_ptr<UBGraphicsScene> UBBoardView::scene ()
@@ -668,6 +670,10 @@ bool UBBoardView::itemShouldBeMoved(QGraphicsItem *item)
     if (!(mMouseButtonIsPressed || mTabletStylusIsPressed))
         return false;
 
+    // openboard-tni : la copie d'un objet duplicable suit toujours le stylet
+    if (mDraggingDuplicate && item == getMovingItem())
+        return true;
+
     if (getMovingItem())
     {
         if (getMovingItem()->data(UBGraphicsItemData::ItemLocked).toBool())
@@ -783,6 +789,9 @@ QGraphicsItem* UBBoardView::determineItemToMove(QGraphicsItem *item)
 
 void UBBoardView::handleItemMousePress(QMouseEvent *event)
 {
+    mDuplicateHandled = false;
+    mDraggingDuplicate = false;
+
     mLastPressedMousePos = mapToScene(event->pos());
     mFirstPressedMousePos = mLastPressedMousePos;
 
@@ -847,10 +856,55 @@ void UBBoardView::handleItemMousePress(QMouseEvent *event)
     }
 }
 
+void UBBoardView::leaveDuplicateBehind()
+{
+    QGraphicsItem* original = getMovingItem();
+    if (!original || !original->data(UBGraphicsItemData::ItemDuplicable).toBool())
+        return;
+
+    UBStylusTool::Enum currentTool = (UBStylusTool::Enum)UBDrawingController::drawingController()->stylusTool();
+    if (currentTool != UBStylusTool::Selector && currentTool != UBStylusTool::Play)
+        return;
+
+    // un texte en cours d'édition : le glisser sélectionne du texte, pas de copie
+    if (original->type() == UBGraphicsTextItem::Type && original->hasFocus())
+        return;
+
+    UBItem* ubItem = dynamic_cast<UBItem*>(original);
+    if (!ubItem)
+        return;
+
+    QPointF originalPos = original->pos();
+
+    // copie standard d'OpenBoard (gère chaque type d'objet et l'annulation), replacée exactement
+    // sur l'original ; c'est elle qui sera déplacée
+    QGraphicsItem* copy = dynamic_cast<QGraphicsItem*>(UBApplication::boardController->duplicateItem(ubItem));
+    if (!copy)
+        return;   // copie asynchrone (vidéo, son) : l'objet se déplace normalement
+
+    copy->setPos(originalPos);
+    copy->setData(UBGraphicsItemData::ItemDuplicable, QVariant(false));  // les copies ne sont pas duplicables
+    copy->setData(UBGraphicsItemData::ItemLocked, QVariant(false));      // la réserve peut être verrouillée, pas ses copies
+
+    // la copie déplacée est sélectionnée (cadre visible), la réserve ne l'est plus
+    original->setSelected(false);
+    copy->setSelected(true);
+
+    setMovingItem(copy);
+    mDraggingDuplicate = true;
+}
+
 void UBBoardView::handleItemMouseMove(QMouseEvent *event)
 {
     // determine item to move (maybee we need to move group of item or his parent.
     setMovingItem(determineItemToMove(getMovingItem()));
+
+    // openboard-tni : un objet duplicable reste en place ; c'est une copie qui part avec le stylet
+    if (!mDuplicateHandled && (mMouseButtonIsPressed || mTabletStylusIsPressed))
+    {
+        mDuplicateHandled = true;
+        leaveDuplicateBehind();
+    }
 
     // items should be moved not every mouse move.
     if (getMovingItem() && itemShouldBeMoved(getMovingItem()) && (mMouseButtonIsPressed || mTabletStylusIsPressed))
@@ -1911,6 +1965,43 @@ void UBBoardView::drawBackground (QPainter *painter, const QRectF &rect)
 
 void UBBoardView::drawForeground(QPainter* painter, const QRectF& rect)
 {
+    // openboard-tni : petit logo en haut à droite des objets duplicables (affichage seulement,
+    // jamais dans les exports ni les vignettes)
+    if (scene())
+    {
+        const int badge = 22;
+        foreach (QGraphicsItem* item, scene()->items(rect))
+        {
+            if (!item->isVisible() || !item->data(UBGraphicsItemData::ItemDuplicable).toBool())
+                continue;
+
+            QRect itemRect = mapFromScene(item->sceneBoundingRect()).boundingRect();
+            if (itemRect.width() < badge || itemRect.height() < badge)
+                continue;
+
+            QRectF b(itemRect.right() - badge - 2, itemRect.top() + 2, badge, badge);
+
+            painter->save();
+            painter->resetTransform();
+            painter->setRenderHint(QPainter::Antialiasing, true);
+
+            // pastille bleue avec deux feuilles superposées
+            painter->setPen(QPen(Qt::white, 1.5));
+            painter->setBrush(QColor(42, 100, 192));
+            painter->drawEllipse(b);
+
+            QRectF back(b.left() + 5, b.top() + 4.5, 8.5, 10);
+            QRectF front(b.left() + 8.5, b.top() + 7.5, 8.5, 10);
+            painter->setPen(QPen(Qt::white, 1.4));
+            painter->setBrush(Qt::NoBrush);
+            painter->drawRoundedRect(back, 1.5, 1.5);
+            painter->setBrush(QColor(42, 100, 192));
+            painter->drawRoundedRect(front, 1.5, 1.5);
+
+            painter->restore();
+        }
+    }
+
     QTransform transform{viewportTransform()};
     QRect viewportRect(0, 0, viewport()->width(), viewport()->height());
     QRectF visible{mapToScene(viewportRect).boundingRect()};

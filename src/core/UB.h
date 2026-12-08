@@ -146,6 +146,7 @@ struct UBGraphicsItemData
         , ItemRotatable // (bool)
         , ItemCanBeSetAsBackground
         , ItemIsHiddenOnDisplay
+        , ItemDuplicable    // openboard-tni (tni-7) : glisser l'objet en laisse une copie ; l'original reste en place
     };
 };
 

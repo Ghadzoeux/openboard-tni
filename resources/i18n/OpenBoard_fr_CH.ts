@@ -2524,6 +2524,11 @@ Voulez-vous continuer ?</translation>
 <context>
     <name>UBGraphicsItemDelegate</name>
     <message>
+        <location filename="../../src/domain/UBGraphicsItemDelegate.cpp" line="1"/>
+        <source>Duplicable (drag a copy)</source>
+        <translation>Duplicable (glisser une copie)</translation>
+    </message>
+    <message>
         <location filename="../../src/domain/UBGraphicsItemDelegate.cpp" line="788"/>
         <source>Locked</source>
         <translation>Verrouillé</translation>

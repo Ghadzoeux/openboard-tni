@@ -1060,6 +1060,10 @@ UBGraphicsGroupContainerItem* UBSvgSubsetAdaptor::UBSvgSubsetReader::readGroup()
         group->setData(UBGraphicsItemData::ItemLocked, QVariant(isLocked));
     }
 
+    // openboard-tni : objet duplicable
+    if (mXmlReader.attributes().value(mNamespaceUri, "duplicable").toString() == xmlTrue)
+        group->setData(UBGraphicsItemData::ItemDuplicable, QVariant(true));
+
     QString ubHiddenOnDisplay = mXmlReader.attributes().value(mNamespaceUri, "hidden-on-display").toString();
     if (!ubHiddenOnDisplay.isEmpty())
     {
@@ -1335,6 +1339,9 @@ bool UBSvgSubsetAdaptor::UBSvgSubsetWriter::persistScene(std::shared_ptr<UBDocum
                         QVariant locked = sg->data(UBGraphicsItemData::ItemLocked);
                         if (!locked.isNull() && locked.toBool())
                             mXmlWriter.writeAttribute(UBSettings::uniboardDocumentNamespaceUri, "locked", xmlTrue);
+
+                        if (sg->data(UBGraphicsItemData::ItemDuplicable).toBool())
+                            mXmlWriter.writeAttribute(UBSettings::uniboardDocumentNamespaceUri, "duplicable", xmlTrue);
 
                         QVariant hiddenOnDisplay = sg->data(UBGraphicsItemData::ItemIsHiddenOnDisplay);
                         if (!hiddenOnDisplay.isNull() && hiddenOnDisplay.toBool())
@@ -2514,6 +2521,10 @@ void UBSvgSubsetAdaptor::UBSvgSubsetReader::graphicsItemFromSvg(QGraphicsItem* g
         gItem->setData(UBGraphicsItemData::ItemLocked, QVariant(isLocked));
     }
 
+    // openboard-tni : objet duplicable
+    if (mXmlReader.attributes().value(mNamespaceUri, "duplicable").toString() == xmlTrue)
+        gItem->setData(UBGraphicsItemData::ItemDuplicable, QVariant(true));
+
     auto ubHiddenOnDisplay = mXmlReader.attributes().value(mNamespaceUri, "hidden-on-display");
 
     if (!ubHiddenOnDisplay.isNull())
@@ -2614,6 +2625,9 @@ void UBSvgSubsetAdaptor::UBSvgSubsetWriter::graphicsItemToSvg(QGraphicsItem* ite
     QVariant locked = item->data(UBGraphicsItemData::ItemLocked);
     if (!locked.isNull() && locked.toBool())
         mXmlWriter.writeAttribute(UBSettings::uniboardDocumentNamespaceUri, "locked", xmlTrue);
+
+    if (item->data(UBGraphicsItemData::ItemDuplicable).toBool())
+        mXmlWriter.writeAttribute(UBSettings::uniboardDocumentNamespaceUri, "duplicable", xmlTrue);
 
     QVariant hiddenOnDisplay = item->data(UBGraphicsItemData::ItemIsHiddenOnDisplay);
     if (!hiddenOnDisplay.isNull() && hiddenOnDisplay.toBool())

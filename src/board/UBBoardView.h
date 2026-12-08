@@ -165,6 +165,11 @@ private:
     bool mOkOnWidget;
 
     bool mWidgetMoved;
+
+    // openboard-tni (tni-7) : objets duplicables
+    bool mDuplicateHandled;      // la copie a déjà été traitée pour ce glisser
+    bool mDraggingDuplicate;     // l'objet déplacé est une copie fraîchement créée
+    void leaveDuplicateBehind();
     QPointF mFirstPressedMousePos;
     QPointF mLastPressedMousePos;
     QList<QPointF> mCornerPoints;
