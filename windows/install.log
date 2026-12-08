@@ -1,0 +1,46 @@
+
+Microsoft (R) Program Maintenance Utility Version 14.44.35230.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+	"C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\bin\HostX64\x64\nmake.exe" -f Makefile.Release install
+
+Microsoft (R) Program Maintenance Utility Version 14.44.35230.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\etc D:\a\openboard-tni\openboard-tni\build\win32\release\product\etc
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_ar.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_ar.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_bg.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_bg.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_ca.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_ca.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_cs.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_cs.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_da.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_da.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_de.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_de.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_el.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_el.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_en.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_en.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_en_UK.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_en_UK.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_es.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_es.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_eu.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_eu.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_fr.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_fr.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_fr_CH.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_fr_CH.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_gl.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_gl.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_hr.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_hr.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_hu.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_hu.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_it.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_it.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_iw.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_iw.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_ja.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_ja.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_ko.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_ko.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_mg.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_mg.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_nb.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_nb.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_nl.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_nl.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_pl.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_pl.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_pt.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_pt.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_pt_BR.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_pt_BR.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_ro.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_ro.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_ru.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_ru.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_sk.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_sk.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_sv.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_sv.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_tr.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_tr.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_uk.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_uk.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_zh.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_zh.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_zh_CN.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_zh_CN.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\i18n\OpenBoard_zh_TW.qm D:\a\openboard-tni\openboard-tni\build\win32\release\product\i18n\OpenBoard_zh_TW.qm
+	D:\a\openboard-tni\Qt\6.9.3\msvc2022_64\bin\qmake.exe -install qinstall D:\a\openboard-tni\openboard-tni\resources\library D:\a\openboard-tni\openboard-tni\build\win32\release\product\library
