@@ -27,6 +27,7 @@
 
 
 
+#include "gui/UBToolbarLayout.h"
 #include "UBPreferencesController.h"
 
 #include "UBSettings.h"
@@ -85,6 +86,9 @@ UBPreferencesController::UBPreferencesController(QWidget *parent)
     mPreferencesWindow = new UBPreferencesDialog(this,parent, Qt::Dialog);
     mPreferencesUI = new Ui::preferencesDialog();  // deleted in destructor
     mPreferencesUI->setupUi(mPreferencesWindow);
+
+    // openboard-tni (tni-8) : onglet « Barre d'outils »
+    mPreferencesUI->mainTabWidget->insertTab(4, new UBToolbarPreferencesTab(mPreferencesUI->mainTabWidget), tr("Toolbar"));
     adjustScreensPreferences();
 
     connect(UBApplication::displayManager, &UBDisplayManager::availableScreenCountChanged, this, &UBPreferencesController::adjustScreensPreferences);

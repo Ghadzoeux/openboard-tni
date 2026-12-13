@@ -1314,6 +1314,36 @@ Voulez-vous continuer quand-même ?   </translation>
 <context>
     <name>QObject</name>
     <message>
+        <location filename="../../src/gui/UBToolbarLayout.cpp" line="1"/>
+        <source>— separator —</source>
+        <translation>— séparateur —</translation>
+    </message>
+    <message>
+        <location filename="../../src/gui/UBToolbarLayout.cpp" line="1"/>
+        <source>Colors</source>
+        <translation>Couleurs</translation>
+    </message>
+    <message>
+        <location filename="../../src/gui/UBToolbarLayout.cpp" line="1"/>
+        <source>Shape</source>
+        <translation>Forme</translation>
+    </message>
+    <message>
+        <location filename="../../src/gui/UBToolbarLayout.cpp" line="1"/>
+        <source>Line width</source>
+        <translation>Épaisseur du trait</translation>
+    </message>
+    <message>
+        <location filename="../../src/gui/UBToolbarLayout.cpp" line="1"/>
+        <source>Eraser width</source>
+        <translation>Taille de la gomme</translation>
+    </message>
+    <message>
+        <location filename="../../src/gui/UBToolbarLayout.cpp" line="1"/>
+        <source>(space: pushes the following items to the right)</source>
+        <translation>(espace : pousse les éléments suivants à droite)</translation>
+    </message>
+    <message>
         <location filename="../../plugins/cffadaptor/src/UBCFFAdaptor.cpp" line="1181"/>
         <source>Element ID = </source>
         <translation>ID de l&apos;élément = </translation>
@@ -1452,6 +1482,11 @@ Voulez-vous continuer quand-même ?   </translation>
 </context>
 <context>
     <name>UBBoardController</name>
+    <message>
+        <location filename="../../src/board/UBBoardController.cpp" line="1"/>
+        <source>Hide</source>
+        <translation>Masquer</translation>
+    </message>
     <message>
         <location filename="../../src/board/UBBoardController.cpp" line="1"/>
         <source>Shape</source>
@@ -3095,6 +3130,11 @@ Voulez-vous ignorer les erreurs pour ce serveur ?</translation>
 <context>
     <name>UBPreferencesController</name>
     <message>
+        <location filename="../../src/board/UBBoardController.cpp" line="1"/>
+        <source>Toolbar</source>
+        <translation>Barre d&apos;outils</translation>
+    </message>
+    <message>
         <location filename="../../src/core/UBPreferencesController.cpp" line="284"/>
         <source>Marker is pressure sensitive</source>
         <translation>Stylet sensible à la pression</translation>
@@ -4248,6 +4288,29 @@ p, li { white-space: pre-wrap; }
         <location filename="../../src/gui/UBShapeToolButton.cpp" line="1"/>
         <source>None</source>
         <translation>Aucun</translation>
+    </message>
+</context>
+<context>
+    <name>UBToolbarPreferencesTab</name>
+    <message>
+        <location filename="../../src/gui/UBToolbarLayout.cpp" line="1"/>
+        <source>Order of the board toolbar items, from left to right. Uncheck an item to hide it. Changes apply immediately.</source>
+        <translation>Ordre des éléments de la barre d&apos;outils du tableau, de gauche à droite. Décochez un élément pour le masquer. Les changements s&apos;appliquent immédiatement.</translation>
+    </message>
+    <message>
+        <location filename="../../src/gui/UBToolbarLayout.cpp" line="1"/>
+        <source>Move up (to the left)</source>
+        <translation>Monter (vers la gauche)</translation>
+    </message>
+    <message>
+        <location filename="../../src/gui/UBToolbarLayout.cpp" line="1"/>
+        <source>Move down (to the right)</source>
+        <translation>Descendre (vers la droite)</translation>
+    </message>
+    <message>
+        <location filename="../../src/gui/UBToolbarLayout.cpp" line="1"/>
+        <source>Original order</source>
+        <translation>Ordre d&apos;origine</translation>
     </message>
 </context>
 </TS>

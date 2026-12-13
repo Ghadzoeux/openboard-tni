@@ -76,3 +76,13 @@ icônes `resources/images/stylusPalette/shape*.png`.
   absent des exports et vignettes). Icône d'état dans le menu.
 - Propriété enregistrée dans le document (attribut `ub:duplicable`) et conservée à la réouverture.
 - Annuler supprime la dernière copie tirée.
+
+## tni-8 — Bouton Masquer, barre d'outils personnalisable
+
+- Bouton **« Masquer »** dans la barre, à côté de « Bureau » : même effet que Ctrl+H
+  (réduit OpenBoard ; « Bureau » garde son mode d'annotation transparente).
+- Nouvel onglet **« Barre d'outils »** dans les Préférences : ordre des éléments (▲ / ▼),
+  case pour afficher ou masquer chacun, bouton « Ordre d'origine ». Appliqué immédiatement
+  et mémorisé (réglages `Board/ToolbarOrder` et `Board/ToolbarHidden`).
+- Les éléments ajoutés par le fork (couleurs, forme, épaisseurs, espace) sont désormais des actions
+  réordonnables au même titre que les boutons d'origine.

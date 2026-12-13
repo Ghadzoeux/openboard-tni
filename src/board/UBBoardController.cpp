@@ -78,6 +78,9 @@
 #include "gui/UBToolbarButtonGroup.h"
 #include "gui/UBColorPaletteButton.h"
 #include "gui/UBShapeToolButton.h"
+#include "gui/UBToolbarLayout.h"
+
+#include <QWidgetAction>
 
 #include "podcast/UBPodcastController.h"
 
@@ -365,7 +368,13 @@ void UBBoardController::setupToolbar()
     UBColorSwatchBar *colorChoice = new UBColorSwatchBar(mMainWindow->boardToolBar);
     colorChoice->setLabel(tr("Color"));
 
-    mMainWindow->boardToolBar->insertWidget(mMainWindow->actionBackgrounds, colorChoice);
+    {
+        // openboard-tni (tni-8) : action créée ici (pas par insertWidget) pour pouvoir réordonner la barre
+        QWidgetAction* widgetAction = new QWidgetAction(mMainWindow);
+        widgetAction->setObjectName("tniColorBarAction");
+        widgetAction->setDefaultWidget(colorChoice);
+        mMainWindow->boardToolBar->insertAction(mMainWindow->actionBackgrounds, widgetAction);
+    }
 
     // Les 5 actions d'origine restent utilisables (raccourcis clavier, palette du mode bureau) :
     // chacune sélectionne la couleur de même rang.
@@ -387,7 +396,13 @@ void UBBoardController::setupToolbar()
     // openboard-tni : bouton « Forme » (rectangle, carré, cercle ; contour et remplissage)
     UBShapeToolButton *shapeChoice = new UBShapeToolButton(mMainWindow->boardToolBar);
     shapeChoice->setLabel(tr("Shape"));
-    mMainWindow->boardToolBar->insertWidget(mMainWindow->actionBackgrounds, shapeChoice);
+    {
+        // openboard-tni (tni-8) : action créée ici (pas par insertWidget) pour pouvoir réordonner la barre
+        QWidgetAction* widgetAction = new QWidgetAction(mMainWindow);
+        widgetAction->setObjectName("tniShapeAction");
+        widgetAction->setDefaultWidget(shapeChoice);
+        mMainWindow->boardToolBar->insertAction(mMainWindow->actionBackgrounds, widgetAction);
+    }
     connect(settings->appToolBarDisplayText, SIGNAL(changed(QVariant)), shapeChoice, SLOT(displayText(QVariant)));
     connect(UBDrawingController::drawingController(), SIGNAL(stylusToolChanged(int,int)), shapeChoice, SLOT(stylusToolChanged(int)));
     connect(UBDrawingController::drawingController(), SIGNAL(colorPaletteChanged()), shapeChoice, SLOT(refresh()));
@@ -414,7 +429,13 @@ void UBBoardController::setupToolbar()
     lineWidthChoice->setCurrentIndex(settings->penWidthIndex());
     lineWidthActions.at(settings->penWidthIndex())->setChecked(true);
 
-    mMainWindow->boardToolBar->insertWidget(mMainWindow->actionBackgrounds, lineWidthChoice);
+    {
+        // openboard-tni (tni-8) : action créée ici (pas par insertWidget) pour pouvoir réordonner la barre
+        QWidgetAction* widgetAction = new QWidgetAction(mMainWindow);
+        widgetAction->setObjectName("tniLineWidthAction");
+        widgetAction->setDefaultWidget(lineWidthChoice);
+        mMainWindow->boardToolBar->insertAction(mMainWindow->actionBackgrounds, widgetAction);
+    }
 
     //-----------------------------------------------------------//
     // Setup eraser width choice widget
@@ -427,7 +448,13 @@ void UBBoardController::setupToolbar()
     UBToolbarButtonGroup *eraserWidthChoice =
             new UBToolbarButtonGroup(mMainWindow->boardToolBar, eraserWidthActions);
 
-    mMainWindow->boardToolBar->insertWidget(mMainWindow->actionBackgrounds, eraserWidthChoice);
+    {
+        // openboard-tni (tni-8) : action créée ici (pas par insertWidget) pour pouvoir réordonner la barre
+        QWidgetAction* widgetAction = new QWidgetAction(mMainWindow);
+        widgetAction->setObjectName("tniEraserWidthAction");
+        widgetAction->setDefaultWidget(eraserWidthChoice);
+        mMainWindow->boardToolBar->insertAction(mMainWindow->actionBackgrounds, widgetAction);
+    }
 
     connect(settings->appToolBarDisplayText, SIGNAL(changed(QVariant)), eraserWidthChoice, SLOT(displayText(QVariant)));
     connect(eraserWidthChoice, SIGNAL(activated(int)), UBDrawingController::drawingController(), SLOT(setEraserWidthIndex(int)));
@@ -440,9 +467,25 @@ void UBBoardController::setupToolbar()
 
     //-----------------------------------------------------------//
 
-    UBApplication::app()->insertSpaceToToolbarBeforeAction(mMainWindow->boardToolBar, mMainWindow->actionBoard);
+    {
+        // openboard-tni : espace extensible (pousse la suite à droite), en action réordonnable
+        QWidget* spacer = new QWidget();
+        spacer->setSizePolicy(QSizePolicy::MinimumExpanding, QSizePolicy::Preferred);
+        QWidgetAction* spacerAction = new QWidgetAction(mMainWindow);
+        spacerAction->setObjectName("tniSpacerAction");
+        spacerAction->setDefaultWidget(spacer);
+        mMainWindow->boardToolBar->insertAction(mMainWindow->actionBoard, spacerAction);
+    }
+
+    // openboard-tni (tni-8) : bouton « Masquer » (Ctrl+H), à côté de « Bureau »
+    mMainWindow->actionHideApplication->setIconText(tr("Hide"));
+    mMainWindow->actionHideApplication->setIcon(QIcon(":/images/toolbar/hideApplication.png"));
+    mMainWindow->boardToolBar->insertAction(mMainWindow->actionMenu, mMainWindow->actionHideApplication);
 
     UBApplication::app()->decorateActionMenu(mMainWindow->actionMenu);
+
+    // openboard-tni (tni-8) : ordre et affichage des éléments, réglables dans les Préférences
+    UBToolbarLayout::init(mMainWindow->boardToolBar);
 
     mMainWindow->actionBoard->setVisible(false);
 
