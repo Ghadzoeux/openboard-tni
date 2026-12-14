@@ -484,7 +484,14 @@ void UBBoardController::setupToolbar()
 
     UBApplication::app()->decorateActionMenu(mMainWindow->actionMenu);
 
-    // openboard-tni (tni-8) : ordre et affichage des éléments, réglables dans les Préférences
+    // openboard-tni (tni-8) : ordre et affichage des éléments, réglables dans les Préférences.
+    // tni-9 : après chaque reconstruction de la barre, les boutons recréés retrouvent leur menu
+    // (bouton OpenBoard) et leur palette (Effacer, Pages)
+    UBToolbarLayout::setAfterRebuild([this]() {
+        UBApplication::app()->decorateActionMenu(mMainWindow->actionMenu);
+        if (mPaletteManager)
+            mPaletteManager->connectToolbarButtons();
+    });
     UBToolbarLayout::init(mMainWindow->boardToolBar);
 
     mMainWindow->actionBoard->setVisible(false);

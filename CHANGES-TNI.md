@@ -86,3 +86,11 @@ icônes `resources/images/stylusPalette/shape*.png`.
   et mémorisé (réglages `Board/ToolbarOrder` et `Board/ToolbarHidden`).
 - Les éléments ajoutés par le fork (couleurs, forme, épaisseurs, espace) sont désormais des actions
   réordonnables au même titre que les boutons d'origine.
+
+## tni-9 — Correctif du plantage au démarrage (tni-8)
+
+- **Plantage au démarrage corrigé** (observé sur macOS) : la réorganisation de la barre recrée ses boutons ;
+  les groupes « Trait » et « Gomme » gardaient un pointeur vers l'ancien bouton « Stylets », détruit.
+  Le pointeur est désormais surveillé (`QPointer`) et un bouton valide est retrouvé au besoin.
+- Après chaque réorganisation, le bouton « OpenBoard » retrouve son menu et les boutons « Effacer »
+  et « Pages » leur palette (appui long) : ces réglages, faits sur les boutons eux-mêmes, sont rejoués.

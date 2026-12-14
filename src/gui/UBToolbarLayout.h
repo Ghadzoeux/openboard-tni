@@ -27,6 +27,8 @@
 #ifndef UBTOOLBARLAYOUT_H_
 #define UBTOOLBARLAYOUT_H_
 
+#include <functional>
+
 #include <QHash>
 #include <QList>
 #include <QPointer>
@@ -49,6 +51,10 @@ class UBToolbarLayout
         // à appeler une fois la barre construite : mémorise l'ordre d'origine puis applique les réglages
         static void init(QToolBar* toolbar);
 
+        // réglages faits directement sur les boutons de la barre (menus déroulants, palettes) : Qt recrée
+        // les boutons à chaque réorganisation, ces réglages sont donc rejoués après chaque reconstruction
+        static void setAfterRebuild(std::function<void()> callback);
+
         static QStringList defaultOrder();
         static QStringList currentOrder();      // ordre enregistré (complété des éléments inconnus)
         static QStringList hiddenItems();
@@ -61,6 +67,7 @@ class UBToolbarLayout
         static void rebuild();
 
         static QPointer<QToolBar> sToolbar;
+        static std::function<void()> sAfterRebuild;
         static QList<QAction*> sDefaultActions;
         static QHash<QString, QAction*> sActionsById;
 };

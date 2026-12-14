@@ -60,6 +60,9 @@ class UBBoardPaletteManager : public QObject
     Q_OBJECT
 
     public:
+        // openboard-tni (tni-9) : à rappeler quand les boutons de la barre sont recréés (réorganisation)
+        void connectToolbarButtons();
+
         UBBoardPaletteManager(QWidget* container, UBBoardController* controller);
         virtual ~UBBoardPaletteManager();
 

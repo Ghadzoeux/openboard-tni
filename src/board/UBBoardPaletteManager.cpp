@@ -470,6 +470,18 @@ void UBBoardPaletteManager::connectPalettes()
     connect(UBApplication::mainWindow->actionEraseBackground,SIGNAL(triggered()),mErasePalette,SLOT(close()));
     connect(mErasePalette, SIGNAL(closed()), this, SLOT(erasePaletteClosed()));
 
+    connect(UBApplication::mainWindow->actionNewPage, SIGNAL(triggered()), mPagePalette, SLOT(close()));
+    connect(UBApplication::mainWindow->actionDuplicatePage, SIGNAL(triggered()), mPagePalette, SLOT(close()));
+    connect(UBApplication::mainWindow->actionImportPage, SIGNAL(triggered()), mPagePalette, SLOT(close()));
+    connect(mPagePalette, SIGNAL(closed()), this, SLOT(pagePaletteClosed()));
+
+    connectToolbarButtons();
+}
+
+
+void UBBoardPaletteManager::connectToolbarButtons()
+{
+    // boutons de la barre qui ouvrent une palette quand on les maintient appuyés
 #if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     foreach(QObject *widget, UBApplication::mainWindow->actionErase->associatedObjects())
 #else
@@ -479,15 +491,10 @@ void UBBoardPaletteManager::connectPalettes()
         QAbstractButton *button = qobject_cast<QAbstractButton*>(widget);
         if (button)
         {
-            connect(button, SIGNAL(pressed()), this, SLOT(erasePaletteButtonPressed()));
-            connect(button, SIGNAL(released()), this, SLOT(erasePaletteButtonReleased()));
+            connect(button, SIGNAL(pressed()), this, SLOT(erasePaletteButtonPressed()), Qt::UniqueConnection);
+            connect(button, SIGNAL(released()), this, SLOT(erasePaletteButtonReleased()), Qt::UniqueConnection);
         }
     }
-
-    connect(UBApplication::mainWindow->actionNewPage, SIGNAL(triggered()), mPagePalette, SLOT(close()));
-    connect(UBApplication::mainWindow->actionDuplicatePage, SIGNAL(triggered()), mPagePalette, SLOT(close()));
-    connect(UBApplication::mainWindow->actionImportPage, SIGNAL(triggered()), mPagePalette, SLOT(close()));
-    connect(mPagePalette, SIGNAL(closed()), this, SLOT(pagePaletteClosed()));
 
 #if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     foreach(QObject *widget, UBApplication::mainWindow->actionPages->associatedObjects())
@@ -498,11 +505,10 @@ void UBBoardPaletteManager::connectPalettes()
         QAbstractButton *button = qobject_cast<QAbstractButton*>(widget);
         if (button)
         {
-            connect(button, SIGNAL(pressed()), this, SLOT(pagePaletteButtonPressed()));
-            connect(button, SIGNAL(released()), this, SLOT(pagePaletteButtonReleased()));
+            connect(button, SIGNAL(pressed()), this, SLOT(pagePaletteButtonPressed()), Qt::UniqueConnection);
+            connect(button, SIGNAL(released()), this, SLOT(pagePaletteButtonReleased()), Qt::UniqueConnection);
         }
     }
-
 }
 
 

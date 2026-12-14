@@ -49,6 +49,7 @@ UBToolbarButtonGroup::UBToolbarButtonGroup(QToolBar *toolBar, const QList<QActio
 {
     Q_ASSERT(actions.size() > 0);
 
+    mToolBar = toolBar;
     mToolButton = qobject_cast<QToolButton*>(toolBar->layout()->itemAt(0)->widget());
     Q_ASSERT(mToolButton);
 
@@ -193,25 +194,43 @@ void UBToolbarButtonGroup::setCurrentIndex(int index)
     }
 }
 
+QToolButton* UBToolbarButtonGroup::referenceButton()
+{
+    if (!mToolButton && mToolBar)
+    {
+        // n'importe quel bouton de la barre convient (on n'emprunte que son style et sa police)
+        foreach (QToolButton* button, mToolBar->findChildren<QToolButton*>(QString(), Qt::FindDirectChildrenOnly))
+        {
+            mToolButton = button;
+            break;
+        }
+    }
+    return mToolButton;
+}
+
 void UBToolbarButtonGroup::paintEvent(QPaintEvent *)
 {
+    QToolButton* reference = referenceButton();
+    if (!reference)
+        return;
+
     QPainter painter(this);
     QStyleOptionToolButton option;
     QPixmap emptyPixmap(32, 32);
     emptyPixmap.fill(Qt::transparent);
     QIcon emptyIcon(emptyPixmap);
 
-    option.initFrom(mToolButton);
+    option.initFrom(reference);
 
     option.text = mLabel;
-    option.font = mToolButton->font();
+    option.font = reference->font();
 
-    int pointSize = mToolButton->font().pointSize();
+    int pointSize = reference->font().pointSize();
     if (pointSize > 0)
         option.font.setPointSize(pointSize);
     else
     {
-        int pixelSize = mToolButton->font().pixelSize();
+        int pixelSize = reference->font().pixelSize();
         if (pixelSize > 0)
             option.font.setPixelSize(pixelSize);
     }

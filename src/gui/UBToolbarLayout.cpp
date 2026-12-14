@@ -45,6 +45,12 @@ namespace
 }
 
 QPointer<QToolBar> UBToolbarLayout::sToolbar;
+std::function<void()> UBToolbarLayout::sAfterRebuild;
+
+void UBToolbarLayout::setAfterRebuild(std::function<void()> callback)
+{
+    sAfterRebuild = callback;
+}
 QList<QAction*> UBToolbarLayout::sDefaultActions;
 QHash<QString, QAction*> UBToolbarLayout::sActionsById;
 
@@ -183,6 +189,9 @@ void UBToolbarLayout::rebuild()
         if (action && !hidden.contains(id))
             sToolbar->addAction(action);
     }
+
+    if (sAfterRebuild)
+        sAfterRebuild();
 }
 
 // ---------------------------------------------------------------------------------------------

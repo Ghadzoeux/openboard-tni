@@ -32,6 +32,7 @@
 
 
 #include <QtGui>
+#include <QPointer>
 #include <QWidget>
 #include <QToolBar>
 #include <QToolButton>
@@ -54,7 +55,11 @@ class UBToolbarButtonGroup : public QWidget
         void paintEvent(QPaintEvent *);
 
     private:
-        QToolButton         *mToolButton; // The first button in the toolbar
+        // openboard-tni (tni-9) : le bouton de référence peut être détruit quand la barre est réordonnée ;
+        // QPointer le remet à zéro et referenceButton() en retrouve un vivant
+        QPointer<QToolButton> mToolButton; // The first button in the toolbar
+        QPointer<QToolBar>    mToolBar;
+        QToolButton* referenceButton();
         QString              mLabel;
         QList<QAction*>      mActions;
         QList<QToolButton*>  mButtons;
