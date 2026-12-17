@@ -75,6 +75,9 @@ jobs:
           for /r build\win32\release %%f in (OpenBoard.pdb) do if exist "%%f" copy /y "%%f" %P%\
           if not exist %P%\i18n mkdir %P%\i18n
           xcopy /y /q resources\i18n\*.qm %P%\i18n\
+          rem openboard-tni (tni-11) : traductions françaises des fenêtres standard de Qt
+          xcopy /y /q "%QT_ROOT_DIR%\translations\qt_fr.qm" %P%\i18n\
+          xcopy /y /q "%QT_ROOT_DIR%\translations\qtbase_fr.qm" %P%\i18n\
           dir %P%\i18n >> logs\product.log
           dir %P% >> logs\product.log
 

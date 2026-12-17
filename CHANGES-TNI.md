@@ -104,3 +104,13 @@ icônes `resources/images/stylusPalette/shape*.png`.
 - Le cadre fait partie du texte : il suit déplacement, taille de police, duplication (bouton copie
   et objets duplicables). Enregistré dans le document (`ub:label`, `ub:label-fill`).
 - Windows : l'artefact contient directement le dossier du programme (un seul zip à extraire).
+
+## tni-11 — Thème clair, fenêtres en français, toutes les polices
+
+- OpenBoard reste toujours en **thème clair**, même si Windows est en mode sombre
+  (avant : texte gris sur fond sombre dans le choix de police et d'autres fenêtres, illisible).
+- Les fenêtres standard (choix de police, ouverture de fichier…) sont **en français** :
+  les traductions de Qt sont désormais livrées.
+- Le choix de police propose **toutes les polices installées** sur l'ordinateur
+  (avant : 9 polices « web » et celles du dossier `customizations\fonts` seulement).
+  Une police installée dans Windows (ex. Belle Allure) apparaît directement. Fenêtre agrandie.

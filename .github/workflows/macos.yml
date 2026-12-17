@@ -65,6 +65,10 @@ jobs:
         run: |
           cd build/macx/release/product
           $(brew --prefix qt)/bin/macdeployqt OpenBoard.app > ../../../../logs/deploy.log 2>&1 || true
+          # openboard-tni (tni-11) : traductions françaises des fenêtres standard de Qt
+          QTR=$(brew --prefix qt)/share/qt/translations
+          mkdir -p OpenBoard.app/Contents/Resources/fr.lproj
+          cp "$QTR/qt_fr.qm" "$QTR/qtbase_fr.qm" OpenBoard.app/Contents/Resources/fr.lproj/ >> ../../../../logs/deploy.log 2>&1 || true
           codesign --force --deep -s - OpenBoard.app >> ../../../../logs/deploy.log 2>&1 || true
           N=$(sed -n 's/^VERSION_TNI *= *\([0-9]*\).*/\1/p' ../../../../version.txt)
           echo "TNI=$N" >> "$GITHUB_ENV"

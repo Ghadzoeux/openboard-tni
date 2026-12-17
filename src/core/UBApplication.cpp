@@ -146,7 +146,16 @@ UBApplication::UBApplication(const QString &id, int &argc, char **argv) : Single
     setWindowIcon(QIcon(":/images/OpenBoard.png"));
 #endif
 
+    // openboard-tni (tni-11) : toujours en thème clair. Avec Windows en mode sombre, Qt assombrit
+    // listes et champs alors que la feuille de style d'OpenBoard force des fonds clairs : illisible.
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 8, 0))
+    styleHints()->setColorScheme(Qt::ColorScheme::Light);
+#endif
+
     setStyle("fusion");
+
+    // openboard-tni (tni-11) : palette claire standard de Fusion, indépendante du thème du système
+    setPalette(style()->standardPalette());
 
     QString css = UBFileSystemUtils::readTextFile(UBPlatformUtils::applicationEtcDirectory() + "/"+ qApp->applicationName()+".css");
     if (css.length() > 0)

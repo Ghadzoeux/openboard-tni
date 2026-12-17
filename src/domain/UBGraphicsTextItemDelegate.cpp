@@ -240,56 +240,9 @@ void UBGraphicsTextItemDelegate::customize(QFontDialog &fontDialog)
         fontDialog.setStyleSheet("background-color: white;");
     }
 
-    QListView *fontNameListView = NULL;
-    QList<QListView*> listViews = fontDialog.findChildren<QListView*>();
-    if (listViews.count() > 0)
-    {
-        fontNameListView = listViews.at(0);
-        foreach (QListView* listView, listViews)
-        {
-            if (listView->pos().x() < fontNameListView->pos().x())
-                fontNameListView = listView;
-        }
-    }
-    if (fontNameListView)
-    {
-        QStringListModel *stringListModel = dynamic_cast<QStringListModel*>(fontNameListView->model());
-        if (stringListModel)
-        {
-            QStringList dialogFontNames = stringListModel->stringList();
-            QStringList safeWebFontNames;
-            safeWebFontNames.append("Arial");
-            safeWebFontNames.append("Arial Black");
-            safeWebFontNames.append("Comic Sans MS");
-            safeWebFontNames.append("Courier New");
-            safeWebFontNames.append("Georgia");
-            safeWebFontNames.append("Impact");
-            safeWebFontNames.append("Times New Roman");
-            safeWebFontNames.append("Trebuchet MS");
-            safeWebFontNames.append("Verdana");
+    // openboard-tni (tni-11) : plus de filtre. OpenBoard ne montrait que 9 polices « web » et celles de son
+    // dossier customizations/fonts ; toutes les polices installées sur l'ordinateur sont désormais proposées.
 
-            QStringList customFontList =  UBResources::resources()->customFontList();
-            int index = 0;
-            int remove = 0;
-
-            for (const QString& dialogFontName : dialogFontNames)
-            {
-                if (UBStringUtils::containsPrefix(safeWebFontNames, dialogFontName, Qt::CaseInsensitive) ||
-                        UBStringUtils::containsPrefix(customFontList, dialogFontName, Qt::CaseSensitive))
-                {
-                    stringListModel->removeRows(index, remove);
-                    remove = 0;
-                    index++;
-                }
-                else
-                {
-                    ++remove;
-                }
-            }
-
-            stringListModel->removeRows(index, remove);
-        }
-    }
     QList<QComboBox*> comboBoxes = fontDialog.findChildren<QComboBox*>();
     if (comboBoxes.count() > 0)
         comboBoxes.at(0)->setEnabled(false);
@@ -307,6 +260,7 @@ void UBGraphicsTextItemDelegate::pickFont()
 
         fontDialog.setCurrentFont(delegated()->textCursor().charFormat().font());
         customize(fontDialog);
+        fontDialog.resize(900, 620);   // openboard-tni (tni-11) : liste plus longue, lisible au TNI
 
         if (fontDialog.exec())
         {
