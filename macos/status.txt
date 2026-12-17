@@ -1,0 +1,19 @@
+démarrage Thu Dec 17 10:39:52 UTC 2026
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+arm64
+brew exit code 0
+/opt/homebrew/opt/qt
+/opt/homebrew/opt/quazip
+/opt/homebrew/opt/poppler
+quazip
+QuaZip-Qt6-1.7.2
+ffmpeg: /opt/homebrew/opt/ffmpeg@7
+193:   QMAKE_APPLE_DEVICE_ARCHS=arm64
+194:   #QMAKE_APPLE_DEVICE_ARCHS = arm64
+quazip: /opt/homebrew/opt/quazip/include/QuaZip-Qt6-1.7.2/quazip
+qmake exit code 0
+make exit code 0
+OpenBoard.app
+fin Thu Dec 17 11:00:37 UTC 2026
