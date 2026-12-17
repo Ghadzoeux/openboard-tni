@@ -114,6 +114,8 @@ UBGraphicsTextItemDelegate::UBGraphicsTextItemDelegate(UBGraphicsTextItem* pDele
     , mLastFontPixelSize(-1)
     , delta(5)
 {
+    mLabelAction = nullptr;     // openboard-tni (tni-10)
+    mLabelFillMenu = nullptr;   // openboard-tni (tni-10)
     delegated()->setData(UBGraphicsItemData::ItemEditable, QVariant(true));
 
     connect(delegated()->document(), SIGNAL(cursorPositionChanged(QTextCursor)), this, SLOT(onCursorPositionChanged(QTextCursor)));
@@ -473,11 +475,67 @@ void UBGraphicsTextItemDelegate::decorateMenu(QMenu *menu)
     mEditableAction->setCheckable(true);
     mEditableAction->setChecked(isEditable());
 
+    // openboard-tni (tni-10) : étiquette
+    mLabelAction = menu->addAction(tr("Label (frame)"), this, SLOT(setLabel(bool)));
+    mLabelAction->setCheckable(true);
+    mLabelAction->setChecked(delegated()->isLabel());
+
+    mLabelFillMenu = menu->addMenu(tr("Label fill"));
+    connect(mLabelFillMenu, SIGNAL(aboutToShow()), this, SLOT(updateLabelFillMenu()));
+    mLabelFillMenu->setEnabled(delegated()->isLabel());
 }
 
 void UBGraphicsTextItemDelegate::updateMenuActionState()
 {
     UBGraphicsItemDelegate::updateMenuActionState();
+
+    if (mLabelAction)
+        mLabelAction->setChecked(delegated()->isLabel());
+    if (mLabelFillMenu)
+        mLabelFillMenu->setEnabled(delegated()->isLabel());
+}
+
+// openboard-tni (tni-10)
+void UBGraphicsTextItemDelegate::setLabel(bool label)
+{
+    delegated()->setLabel(label);
+    if (mLabelFillMenu)
+        mLabelFillMenu->setEnabled(label);
+    positionHandles();
+}
+
+// openboard-tni (tni-10) : « Aucun » + les 16 couleurs de la palette du fond courant
+void UBGraphicsTextItemDelegate::updateLabelFillMenu()
+{
+    mLabelFillMenu->clear();
+
+    QColor current(delegated()->data(UBGraphicsItemData::ItemLabelFill).toString());
+
+    QAction* none = mLabelFillMenu->addAction(tr("None"));
+    none->setCheckable(true);
+    none->setChecked(!current.isValid());
+    connect(none, &QAction::triggered, this, [this]() { delegated()->setLabelFill(QColor()); });
+
+    bool dark = delegated()->scene() && delegated()->scene()->isDarkBackground();
+    QList<QColor> colors = dark ? UBSettings::settings()->boardPenDarkBackgroundColors->colors()
+                                : UBSettings::settings()->boardPenLightBackgroundColors->colors();
+
+    foreach (QColor color, colors)
+    {
+        QPixmap swatch(28, 28);
+        swatch.fill(Qt::transparent);
+        QPainter p(&swatch);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(QPen(Qt::gray, 1));
+        p.setBrush(color);
+        p.drawRoundedRect(QRectF(1.5, 1.5, 25, 25), 5, 5);
+        p.end();
+
+        QAction* action = mLabelFillMenu->addAction(QIcon(swatch), QString());
+        action->setCheckable(true);
+        action->setChecked(current.isValid() && current.name() == color.name());
+        connect(action, &QAction::triggered, this, [this, color]() { delegated()->setLabelFill(color); });
+    }
 }
 
 bool UBGraphicsTextItemDelegate::mousePressEvent(QGraphicsSceneMouseEvent *event)

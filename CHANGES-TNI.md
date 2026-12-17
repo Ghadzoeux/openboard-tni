@@ -94,3 +94,13 @@ icônes `resources/images/stylusPalette/shape*.png`.
   Le pointeur est désormais surveillé (`QPointer`) et un bouton valide est retrouvé au besoin.
 - Après chaque réorganisation, le bouton « OpenBoard » retrouve son menu et les boutons « Effacer »
   et « Pages » leur palette (appui long) : ces réglages, faits sur les boutons eux-mêmes, sont rejoués.
+
+## tni-10 — Textes-étiquettes, zip Windows simple
+
+- Nouvelle case **« Étiquette (encadrer) »** dans le menu d'un texte : cadre arrondi de la couleur du texte,
+  texte centré. Hauteur fixée par la taille de police ; largeur au moins égale à la hauteur,
+  donc **toutes les lettres seules donnent des carrés identiques** ; un mot élargit le cadre.
+- Sous-menu **« Fond de l'étiquette »** : aucun, ou une des 16 couleurs de la palette.
+- Le cadre fait partie du texte : il suit déplacement, taille de police, duplication (bouton copie
+  et objets duplicables). Enregistré dans le document (`ub:label`, `ub:label-fill`).
+- Windows : l'artefact contient directement le dossier du programme (un seul zip à extraire).

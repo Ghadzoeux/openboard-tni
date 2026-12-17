@@ -50,6 +50,7 @@ UBGraphicsTextItem::UBGraphicsTextItem(QGraphicsItem * parent)
     , mMultiClickState(0)
     , mLastMousePressTime(QTime::currentTime())
     , isActivatedTextEditor(true)
+    , mAdjustingLabel(false)
 {
     setDelegate(new UBGraphicsTextItemDelegate(this, 0));
 
@@ -330,6 +331,32 @@ void UBGraphicsTextItem::paint(QPainter *painter, const QStyleOptionGraphicsItem
     styleOption.state &= ~QStyle::State_Selected;
     styleOption.state &= ~QStyle::State_HasFocus;
 
+    // openboard-tni (tni-10) : cadre de l'étiquette, dessiné sous le texte
+    if (isLabel())
+    {
+        QRectF rect = boundingRect();
+        QFontMetricsF fm(labelFont());
+        qreal penWidth = qMax<qreal>(2.0, fm.height() * 0.06);
+        QRectF frame = rect.adjusted(penWidth / 2, penWidth / 2, -penWidth / 2, -penWidth / 2);
+        qreal radius = qMin(frame.width(), frame.height()) * 0.18;
+
+        QTextCursor cursor(document());
+        cursor.movePosition(QTextCursor::Start);
+        cursor.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor);
+        QColor penColor = defaultTextColor();
+        if (cursor.charFormat().hasProperty(QTextFormat::ForegroundBrush))
+            penColor = cursor.charFormat().foreground().color();
+
+        QColor fill(data(UBGraphicsItemData::ItemLabelFill).toString());
+
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        painter->setPen(QPen(penColor, penWidth));
+        painter->setBrush(fill.isValid() ? QBrush(fill) : QBrush(Qt::NoBrush));
+        painter->drawRoundedRect(frame, radius, radius);
+        painter->restore();
+    }
+
     QGraphicsTextItem::paint(painter, &styleOption, widget);
 
     if (widget == UBApplication::boardController->controlView()->viewport() && !isSelected())
@@ -374,8 +401,11 @@ void UBGraphicsTextItem::copyItemParameters(UBItem *copy) const
         cp->setData(UBGraphicsItemData::ItemIsHiddenOnDisplay, this->data(UBGraphicsItemData::ItemIsHiddenOnDisplay));
         cp->setData(UBGraphicsItemData::ItemEditable, data(UBGraphicsItemData::ItemEditable).toBool());
         cp->setData(UBGraphicsItemData::ItemOwnZValue, this->data(UBGraphicsItemData::ItemOwnZValue));
+        cp->setData(UBGraphicsItemData::ItemLabel, this->data(UBGraphicsItemData::ItemLabel));          // openboard-tni
+        cp->setData(UBGraphicsItemData::ItemLabelFill, this->data(UBGraphicsItemData::ItemLabelFill));  // openboard-tni
         cp->setTextWidth(this->textWidth());
         cp->setTextHeight(this->textHeight());
+        cp->applyLabel();
 
         cp->setSourceUrl(this->sourceUrl());
         cp->setZValue(this->zValue());
@@ -401,7 +431,7 @@ void UBGraphicsTextItem::setTextWidth(qreal width)
 {
     qreal titleBarWidth = 0;
     UBGraphicsTextItemDelegate * del = dynamic_cast<UBGraphicsTextItemDelegate*>(Delegate());
-    if (del)
+    if (del && !isLabel())   // openboard-tni (tni-10) : pas de largeur minimale pour une étiquette
         titleBarWidth = del->titleBarWidth();
 
     qreal newWidth = qMax(titleBarWidth, width);
@@ -520,4 +550,117 @@ void UBGraphicsTextItem::activateTextEditor(bool activate)
     }
 
     qDebug() <<  textInteractionFlags();
+}
+
+
+// ---------------------------------------------------------------------------------------------
+// openboard-tni (tni-10) : étiquettes
+// ---------------------------------------------------------------------------------------------
+
+bool UBGraphicsTextItem::isLabel() const
+{
+    return data(UBGraphicsItemData::ItemLabel).toBool();
+}
+
+void UBGraphicsTextItem::setLabel(bool label)
+{
+    setData(UBGraphicsItemData::ItemLabel, QVariant(label));
+    applyLabel();
+
+    if (scene())
+        scene()->setModified(true);
+}
+
+void UBGraphicsTextItem::setLabelFill(const QColor& color)
+{
+    setData(UBGraphicsItemData::ItemLabelFill, color.isValid() ? QVariant(color.name()) : QVariant(QString()));
+    update();
+
+    if (scene())
+        scene()->setModified(true);
+}
+
+QFont UBGraphicsTextItem::labelFont() const
+{
+    // police du premier caractère : c'est elle qui fixe la hauteur de l'étiquette
+    QTextCursor cursor(document());
+    cursor.movePosition(QTextCursor::Start);
+    cursor.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor);
+    if (cursor.selectedText().isEmpty())
+        return font();
+    return cursor.charFormat().font();
+}
+
+qreal UBGraphicsTextItem::labelMargin() const
+{
+    QFontMetricsF fm(labelFont());
+    return qMax<qreal>(4.0, fm.height() * 0.25);
+}
+
+void UBGraphicsTextItem::applyLabel()
+{
+    if (mAdjustingLabel)
+        return;
+
+    mAdjustingLabel = true;
+
+    connect(document(), SIGNAL(contentsChanged()), this, SLOT(labelContentsChanged()), Qt::UniqueConnection);
+
+    if (isLabel())
+    {
+        document()->setDocumentMargin(labelMargin());
+
+        // texte centré
+        QTextCursor cursor(document());
+        cursor.select(QTextCursor::Document);
+        QTextBlockFormat format;
+        format.setAlignment(Qt::AlignHCenter);
+        cursor.mergeBlockFormat(format);
+    }
+    else
+    {
+        document()->setDocumentMargin(4);   // marge par défaut de Qt
+    }
+
+    mAdjustingLabel = false;
+
+    if (isLabel())
+        fitLabelWidth();
+    else
+        setTextHeight(document()->size().height());
+
+    update();
+}
+
+void UBGraphicsTextItem::fitLabelWidth()
+{
+    if (mAdjustingLabel)
+        return;
+
+    mAdjustingLabel = true;
+
+    QFontMetricsF fm(labelFont());
+    qreal margin = document()->documentMargin();
+
+    // hauteur d'une ligne : dépend de la police seulement, pas de la lettre
+    qreal height = fm.height() + 2 * margin;
+
+    // largeur naturelle du texte (ligne la plus longue)
+    qreal contentWidth = 0;
+    foreach (QString line, toPlainText().split('\n'))
+        contentWidth = qMax(contentWidth, fm.horizontalAdvance(line));
+
+    qreal width = qMax(height, contentWidth + 2 * margin + 2);   // +2 : évite un retour à la ligne parasite
+    setTextWidth(width);
+    setTextHeight(document()->size().height());
+    if (Delegate())
+        Delegate()->positionHandles();
+
+    mAdjustingLabel = false;
+}
+
+void UBGraphicsTextItem::labelContentsChanged()
+{
+    if (isLabel() && !mAdjustingLabel)
+        applyLabel();   // texte tapé : centrage et largeur mis à jour
 }

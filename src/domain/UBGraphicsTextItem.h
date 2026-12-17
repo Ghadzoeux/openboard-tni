@@ -101,6 +101,13 @@ class UBGraphicsTextItem : public QGraphicsTextItem, public UBItem, public UBRes
         void setSelected(bool selected);
         void recolor();
         void initFontProperties();
+
+        // openboard-tni (tni-10) : étiquette = cadre arrondi autour du texte, texte centré,
+        // hauteur selon la police, largeur au moins égale à la hauteur (lettres seules = carrés identiques)
+        bool isLabel() const;
+        void setLabel(bool label);
+        void setLabelFill(const QColor& color);   // couleur invalide = pas de fond
+        void applyLabel();                       // applique l'état enregistré dans les données de l'objet
         QFont createDefaultFont();
 
         QString mTypeTextHereLabel;
@@ -112,6 +119,7 @@ class UBGraphicsTextItem : public QGraphicsTextItem, public UBItem, public UBRes
     private slots:
         void undoCommandAdded();
         void documentSizeChanged(const QSizeF & newSize);
+        void labelContentsChanged();
 
     private:
         virtual void mousePressEvent(QGraphicsSceneMouseEvent *event);
@@ -128,6 +136,10 @@ class UBGraphicsTextItem : public QGraphicsTextItem, public UBItem, public UBRes
         virtual QVariant itemChange(GraphicsItemChange change, const QVariant &value);
 
         qreal mTextHeight;
+        bool mAdjustingLabel;
+        qreal labelMargin() const;
+        QFont labelFont() const;
+        void fitLabelWidth();
 
         int mMultiClickState;
         QTime mLastMousePressTime;

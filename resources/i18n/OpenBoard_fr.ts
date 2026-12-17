@@ -2656,6 +2656,18 @@ Voulez-vous continuer ?</translation>
 <context>
     <name>UBGraphicsTextItemDelegate</name>
     <message>
+        <source>Label (frame)</source>
+        <translation>Étiquette (encadrer)</translation>
+    </message>
+    <message>
+        <source>Label fill</source>
+        <translation>Fond de l’étiquette</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Aucun</translation>
+    </message>
+    <message>
         <location filename="../../src/domain/UBGraphicsTextItemDelegate.cpp" line="338"/>
         <source>Text Color</source>
         <translation>Couleur du texte</translation>

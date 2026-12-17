@@ -159,6 +159,8 @@ class UBGraphicsTextItemDelegate : public UBGraphicsItemDelegate
 
 
         QAction *mEditableAction;
+        QAction *mLabelAction;      // openboard-tni (tni-10)
+        QMenu *mLabelFillMenu;      // openboard-tni (tni-10)
         struct selectionData_t {
             selectionData_t()
                 : mButtonIsPressed(false)
@@ -173,6 +175,9 @@ class UBGraphicsTextItemDelegate : public UBGraphicsItemDelegate
         } mSelectionData;
 
     private slots:
+
+        void setLabel(bool label);          // openboard-tni (tni-10)
+        void updateLabelFillMenu();         // openboard-tni (tni-10)
 
         void pickFont();
         void pickColor();

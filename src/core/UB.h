@@ -147,6 +147,8 @@ struct UBGraphicsItemData
         , ItemCanBeSetAsBackground
         , ItemIsHiddenOnDisplay
         , ItemDuplicable    // openboard-tni (tni-7) : glisser l'objet en laisse une copie ; l'original reste en place
+        , ItemLabel         // openboard-tni (tni-10) : texte encadré en étiquette
+        , ItemLabelFill     // openboard-tni (tni-10) : couleur de fond de l'étiquette (nom #RRGGBB, vide = aucun)
     };
 };
 

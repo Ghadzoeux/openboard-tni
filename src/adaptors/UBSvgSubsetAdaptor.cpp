@@ -2525,6 +2525,13 @@ void UBSvgSubsetAdaptor::UBSvgSubsetReader::graphicsItemFromSvg(QGraphicsItem* g
     if (mXmlReader.attributes().value(mNamespaceUri, "duplicable").toString() == xmlTrue)
         gItem->setData(UBGraphicsItemData::ItemDuplicable, QVariant(true));
 
+    // openboard-tni (tni-10) : étiquette (appliquée au texte une fois son contenu lu)
+    if (mXmlReader.attributes().value(mNamespaceUri, "label").toString() == xmlTrue)
+    {
+        gItem->setData(UBGraphicsItemData::ItemLabel, QVariant(true));
+        gItem->setData(UBGraphicsItemData::ItemLabelFill, QVariant(mXmlReader.attributes().value(mNamespaceUri, "label-fill").toString()));
+    }
+
     auto ubHiddenOnDisplay = mXmlReader.attributes().value(mNamespaceUri, "hidden-on-display");
 
     if (!ubHiddenOnDisplay.isNull())
@@ -2628,6 +2635,15 @@ void UBSvgSubsetAdaptor::UBSvgSubsetWriter::graphicsItemToSvg(QGraphicsItem* ite
 
     if (item->data(UBGraphicsItemData::ItemDuplicable).toBool())
         mXmlWriter.writeAttribute(UBSettings::uniboardDocumentNamespaceUri, "duplicable", xmlTrue);
+
+    // openboard-tni (tni-10) : étiquette
+    if (item->data(UBGraphicsItemData::ItemLabel).toBool())
+    {
+        mXmlWriter.writeAttribute(UBSettings::uniboardDocumentNamespaceUri, "label", xmlTrue);
+        QString fill = item->data(UBGraphicsItemData::ItemLabelFill).toString();
+        if (!fill.isEmpty())
+            mXmlWriter.writeAttribute(UBSettings::uniboardDocumentNamespaceUri, "label-fill", fill);
+    }
 
     QVariant hiddenOnDisplay = item->data(UBGraphicsItemData::ItemIsHiddenOnDisplay);
     if (!hiddenOnDisplay.isNull() && hiddenOnDisplay.toBool())
@@ -2942,6 +2958,7 @@ UBGraphicsTextItem* UBSvgSubsetAdaptor::UBSvgSubsetReader::textItemFromSvg()
 
 
                     textItem->resize(width, height);
+                    textItem->applyLabel();   // openboard-tni (tni-10)
                     if (textItem->toPlainText().isEmpty()) {
                         delete textItem;
                         textItem = 0;
